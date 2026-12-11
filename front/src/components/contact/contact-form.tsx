@@ -10,8 +10,10 @@ import {
 } from "react";
 import type { ZodError } from "zod";
 import { LuLoaderCircle } from "react-icons/lu";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { useI18n } from "@/features/i18n/hooks/use-i18n";
+import { buildLocalizedPathname } from "@/features/i18n/lib/pathname-locale";
 import { getContactApiUrl } from "@/lib/contact-api-url";
 import {
   createSubmitLock,
@@ -78,6 +80,7 @@ type ContactFormProps = {
 export function ContactForm({ className }: ContactFormProps) {
   const { t, locale } = useI18n();
   const baseId = useId();
+  const legalsHref = buildLocalizedPathname("/legals", locale);
 
   const fieldConfig = useMemo(
     () =>
@@ -422,6 +425,16 @@ export function ContactForm({ className }: ContactFormProps) {
         </div>
 
         <div className="flex flex-col items-center gap-4">
+          <p className="w-full text-left text-sm text-black/60 dark:text-white/60">
+            {t.contact.legalLeadIn}{" "}
+            <Link
+              href={legalsHref}
+              className="text-main underline-offset-2 hover:underline focus-visible:underline"
+            >
+              {t.contact.legalLink}
+            </Link>
+            {t.contact.legalSuffix}
+          </p>
           <Button
             type="submit"
             variant="main"

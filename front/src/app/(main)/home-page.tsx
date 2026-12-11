@@ -1,10 +1,8 @@
 import { AboutSection } from "@/app/(main)/sections/about-section";
 import { ExperiencesSection } from "@/app/(main)/sections/experiences-section";
 import { MessageSection } from "@/app/(main)/sections/message-section";
-import {
-  PresentationSection,
-  type SocialLink,
-} from "@/app/(main)/sections/presentation-section";
+import { PresentationSection } from "@/app/(main)/sections/presentation-section";
+import type { SocialLink } from "@/components/social-links";
 import { ProjectsSection } from "@/app/(main)/sections/projects-section";
 import { ServicesSection } from "@/app/(main)/sections/services-section";
 import { StacksSection } from "@/app/(main)/sections/stacks-section";

@@ -36,11 +36,11 @@ export async function ProjectsListPage({ locale }: { locale: AppLocale }) {
         className="container mx-auto p-4 flex flex-col gap-8 overflow-x-clip"
         aria-labelledby="projects-page-title"
       >
-        <div className="grid grid-cols-1 gap-8">
+        <div className="flex flex-col gap-8">
           <h1 id="projects-page-title" className="text-3xl font-bold">
             {d.project.page.title}
           </h1>
-          <p className="text-base text-muted-foreground leading-8 max-w-xl">
+          <p className="text-base text-muted-foreground leading-8">
             {d.project.page.intro}
           </p>
         </div>
@@ -50,11 +50,6 @@ export async function ProjectsListPage({ locale }: { locale: AppLocale }) {
           </p>
         ) : (
           <>
-            <div className="hidden md:block">
-              <p className="text-center text-gray-500 leading-8">
-                {d.project.page.hoverHintDesktop}
-              </p>
-            </div>
             <ProjectsPageGrid projects={projects} locale={locale} />
           </>
         )}

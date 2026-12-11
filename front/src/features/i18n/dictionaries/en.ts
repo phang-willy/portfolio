@@ -2,8 +2,8 @@ import type { Dictionary } from "@/features/i18n/dictionaries/fr";
 
 export const en: Dictionary = {
   meta: {
-    homeTitle: "Portfolio - Full Stack Developer",
-    homeDescription: "Portfolio - Full Stack Developer",
+    homeTitle: "Portfolio - Full-stack developer",
+    homeDescription: "Portfolio - Full-stack developer",
     legalsTitle: "Legal notice",
     legalsDescription:
       "Legal information about this site: publisher, hosting, and terms of use.",
@@ -48,7 +48,7 @@ export const en: Dictionary = {
     srSelectSystem: "Use system theme",
   },
   presentation: {
-    titleLine1: "Full Stack",
+    titleLine1: "Full-stack",
     titleLine2: "Developer",
     greeting1: "Hello, I'm Willy PHANG",
     greeting2: "Passionate about web development!",
@@ -72,7 +72,7 @@ export const en: Dictionary = {
     titleLine1: "Services designed",
     titleLine2: "for your goals",
     intro:
-      "As a Full Stack developer, I support your projects from design to production with reliable, performant solutions tailored to your business.",
+      "As a Full-stack developer, I support your projects from design to production with reliable, performant solutions tailored to your business.",
     contactCta: "Contact me",
     learnMoreForService: "Contact me about {service}",
   },
@@ -93,13 +93,13 @@ export const en: Dictionary = {
     description:
       "Discover my projects with their context and the technologies used",
     hoverHint: "Hover a project on desktop to learn more.",
-    seeAll: "View all projects",
+    seeAll: "See all my projects",
+    open: "See more",
     empty: "No projects to show yet.",
     page: {
       title: "Explore my projects",
       intro:
         "Discover my projects with their context, the technologies used, and the results achieved.",
-      hoverHintDesktop: "Hover a project on desktop to learn more.",
     },
     detail: {
       backToProjects: "Back to projects",
@@ -122,17 +122,17 @@ export const en: Dictionary = {
     quote3:
       "If my approach resonates with you, I would be glad to discuss your project.",
     name: "Willy PHANG",
-    role: "Full Stack Developer",
-    profileAlt: "PHANG Willy - Full Stack Developer",
+    role: "Full-stack developer",
+    profileAlt: "PHANG Willy - Full-stack developer",
     sectionAriaLabel: "Message",
   },
   contact: {
     metaTitle: "Contact",
     metaDescription:
-      "Reach out for a mission, a collaboration, or a conversation.",
+      "A project in mind? You can reach out for a mission, a collaboration, or simply to chat about a web project.",
     title: "Contact",
     intro:
-      "You can reach out for a mission, a collaboration, or simply to chat about a web project. Use the form below-I reply as soon as I can.",
+      "A project in mind? You can reach out for a mission, a collaboration, or simply to chat about a web project.",
     legalLeadIn:
       "By submitting this form, you agree to the processing of the data described in the",
     legalLink: "legal notice",
