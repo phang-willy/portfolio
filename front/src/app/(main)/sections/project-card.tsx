@@ -21,11 +21,11 @@ export type ProjectCardProps = {
   /** La carte entière est un lien vers cette URL (ex. `/projects/{id}`). */
   href: string;
   visibilityClass: string;
-  /** Délai CSS pour l’apparition en cascade (ms). */
+  /** Délai CSS pour l'apparition en cascade (ms). */
   transitionDelayMs?: number;
   cardRef?: (node: HTMLElement | null) => void;
   dataProjectIndex?: number;
-  /** Pour l’observer scroll-reveal (liste /projects). */
+  /** Pour l'observer scroll-reveal (liste /projects). */
   dataRevealIndex?: number;
 };
 
@@ -53,14 +53,14 @@ export function ProjectCard({
       : undefined;
 
   return (
-    <li className="list-none h-full">
+    <li className="list-none h-full min-w-0">
       <Link
         href={href}
         ref={cardRef as Ref<HTMLAnchorElement>}
         data-project-index={dataProjectIndex}
         data-reveal-index={dataRevealIndex}
         style={delayStyle}
-        className={`group flex flex-col gap-5 h-full rounded-3xl border outline-none ring-offset-2 ring-offset-background transition-all ease-out focus-visible:ring-2 focus-visible:ring-main bg-gray-100 dark:bg-dark-500 ${APPEAR_DURATION_CLASS} ${visibilityClass}`}
+        className={`group flex min-w-0 flex-col gap-5 h-full rounded-3xl border outline-none ring-offset-2 ring-offset-background transition-all ease-out focus-visible:ring-2 focus-visible:ring-main bg-gray-100 dark:bg-dark-500 ${APPEAR_DURATION_CLASS} ${visibilityClass}`}
       >
         <div className="rounded-2xl border">
           <div className="relative aspect-4/3 overflow-hidden rounded-xl">
@@ -74,13 +74,13 @@ export function ProjectCard({
           </div>
         </div>
 
-        <div className="flex flex-col gap-4 p-4 grow">
+        <div className="@container flex min-w-0 flex-col gap-4 p-4 grow">
           {eyebrow ? (
             <p className="text-xs font-medium uppercase tracking-[0.16em] text-gray-500">
               {eyebrow}
             </p>
           ) : null}
-          <h4 className="font-semibold uppercase leading-[0.9] text-[clamp(1.75rem,8cqw,2.75rem)]">
+          <h4 className="break-words font-semibold uppercase leading-[0.9] text-[clamp(1rem,12cqw,2.75rem)]">
             <span className="text-main">{title}</span>
           </h4>
           {description ? (
