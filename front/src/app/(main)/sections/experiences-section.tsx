@@ -72,7 +72,7 @@ export function ExperiencesSection({ experiences }: ExperiencesSectionProps) {
       aria-labelledby="experiences-heading"
       className="bg-gray-100 dark:bg-gray-900 py-16 grid grid-cols-1 gap-16 overflow-x-clip"
     >
-      <div
+      <main
         className={`container mx-auto p-4 grid grid-cols-1 gap-8 transition-all ${APPEAR_DURATION_CLASS} ease-out ${
           visibleMap.heading
             ? "opacity-100 translate-x-0"
@@ -106,59 +106,58 @@ export function ExperiencesSection({ experiences }: ExperiencesSectionProps) {
             {t.experiences.description}
           </p>
         </div>
-      </div>
-      <div>
+      </main>
+      <ul>
         {experiences.length === 0 ? (
           <p className="container mx-auto px-4 text-lg text-gray-500 leading-8">
             {t.experiences.empty}
           </p>
         ) : null}
         {experiences.map((experience, index) => (
-          <article
+          <li
             key={experience.id}
             ref={(node) => {
               experienceCardRefs.current[index] = node;
             }}
             data-experience-index={index}
-            className="transition-colors duration-200 hover:bg-gray-200 dark:hover:bg-gray-800"
           >
-            <div
-              className={`grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 px-4 py-8 container mx-auto items-center transition-all ${APPEAR_DURATION_CLASS} ease-out ${
-                visibleExperienceCards[index]
-                  ? "opacity-100 translate-x-0"
-                  : index % 2 === 0
-                    ? "opacity-0 -translate-x-8"
-                    : "opacity-0 translate-x-8"
-              } ${index !== experiences.length - 1 ? "border-b" : ""}`}
-            >
-              <div className="order-2 md:order-1 flex flex-col gap-4">
-                <h4 className="text-2xl font-bold leading-tight">
-                  {experience.role}
-                </h4>
-                <div className="text-gray-500 flex flex-col gap-2">
-                  <p className="flex items-center gap-1">
-                    <span>{experience.company}</span>
-                    {experience.contractType ? (
-                      <>
-                        <span>-</span>
-                        <span>{experience.contractType}</span>
-                      </>
-                    ) : null}
-                  </p>
-                  <p>{experience.summary}</p>
+            <article className="transition-colors duration-200 hover:bg-gray-200 dark:hover:bg-gray-800">
+              <div
+                className={`grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-8 px-4 py-8 container mx-auto items-center transition-all ${APPEAR_DURATION_CLASS} ease-out ${
+                  visibleExperienceCards[index]
+                    ? "opacity-100 translate-x-0"
+                    : index % 2 === 0
+                      ? "opacity-0 -translate-x-8"
+                      : "opacity-0 translate-x-8"
+                } ${index !== experiences.length - 1 ? "border-b" : ""}`}
+              >
+                <div className="order-2 md:order-1 flex flex-col gap-4">
+                  <h4 className="text-2xl font-bold leading-tight">
+                    {experience.role}
+                  </h4>
+                  <div className="text-gray-500 flex flex-col gap-2">
+                    <p className="flex items-center gap-1">
+                      <span>{experience.company}</span>
+                      {experience.contractType ? (
+                        <>
+                          <span>-</span>
+                          <span>{experience.contractType}</span>
+                        </>
+                      ) : null}
+                    </p>
+                    <p>{experience.summary}</p>
+                  </div>
+                </div>
+                <div className="order-1 md:order-2 flex flex-row gap-2 text-4xl md:text-6xl font-semibold uppercase md:justify-end items-center tracking-tight">
+                  <span>{experience.startYear}</span>
+                  <span>-</span>
+                  <span>{experience.endYear || t.experiences.present}</span>
                 </div>
               </div>
-              <div className="order-1 md:order-2 flex flex-row gap-2 text-4xl md:text-6xl font-semibold uppercase md:justify-end items-center tracking-tight">
-                <span>{experience.startYear}</span>
-                <span>-</span>
-                <span>
-                  {experience.endYear || t.experiences.present}
-                </span>
-              </div>
-            </div>
-          </article>
+            </article>
+          </li>
         ))}
-      </div>
+      </ul>
     </section>
   );
 }

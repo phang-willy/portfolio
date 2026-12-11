@@ -1,17 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
-import { BsFileEarmarkFill, BsGithub, BsLinkedin } from "react-icons/bs";
-import type { IconType } from "react-icons";
+import { SocialLinks, type SocialLink } from "@/components/social-links";
 import { useI18n } from "@/features/i18n/hooks/use-i18n";
 import { useCallback, useEffect, useRef, useState } from "react";
-
-export type SocialLink = {
-  href: string;
-  label: string;
-  icon: "github" | "linkedin" | "cv";
-};
 
 type PresentationSectionProps = {
   socialLinks: Array<SocialLink>;
@@ -21,12 +13,6 @@ type AnimatedBlock = "paragraph" | "links";
 
 const APPEAR_STAGGER_MS = 400;
 const APPEAR_DURATION_CLASS = "duration-[1000ms]";
-
-const SOCIAL_ICONS: Record<SocialLink["icon"], IconType> = {
-  github: BsGithub,
-  linkedin: BsLinkedin,
-  cv: BsFileEarmarkFill,
-};
 
 export function PresentationSection({ socialLinks }: PresentationSectionProps) {
   const { t } = useI18n();
@@ -140,35 +126,22 @@ export function PresentationSection({ socialLinks }: PresentationSectionProps) {
       ref={sectionRef}
       id="presentation"
       aria-labelledby="presentation-heading"
-      className="container mx-auto p-4 relative flex flex-col gap-2 md:h-[calc(100vh-128px)] overflow-x-clip"
+      className="container relative mx-auto flex flex-col justify-center px-4 py-8 md:min-h-[calc(100dvh-8rem)] md:py-10"
     >
-      <div className="flex grow flex-col gap-8 pt-2 md:grid md:h-full md:grid-cols-4 md:grid-rows-2 md:gap-x-8 md:gap-y-6 md:pt-8 xl:pt-8 xl:gap-x-8 xl:gap-y-6">
-        <div className="order-1 md:col-span-2 xl:col-span-3 md:col-start-1 md:row-start-1">
+      <div className="grid items-center gap-8 md:grid-cols-[minmax(0,1fr)_minmax(11rem,20rem)] md:gap-x-12 lg:grid-cols-[minmax(0,1fr)_minmax(14rem,22rem)] lg:gap-x-16">
+        <div className="@container min-w-0 md:col-start-1 md:row-start-1">
           <h1
             id="presentation-heading"
-            className="text-5xl md:text-7xl xl:text-[10rem] uppercase w-full whitespace-nowrap font-bold"
+            className="font-bold uppercase leading-[0.82] text-[clamp(2.75rem,13cqw,9rem)]"
           >
             <span className="sr-only">PHANG Willy</span>
-            <div className="flex flex-col gap-2">
-              <span>{t.presentation.titleLine1}</span>
-              <span>{t.presentation.titleLine2}</span>
-            </div>
+            <span className="block mb-4">{t.presentation.titleLine1}</span>
+            <span className="block">{t.presentation.titleLine2}</span>
           </h1>
         </div>
 
-        <div
-          className={`order-2 font-bold text-left md:col-start-4 md:row-start-2 md:self-end md:text-right transition-all ${APPEAR_DURATION_CLASS} ease-out ${
-            visibleBlocks.paragraph
-              ? "opacity-100 translate-x-0"
-              : "opacity-0 -translate-x-8 md:translate-x-8"
-          }`}
-        >
-          <p>{t.presentation.greeting1}</p>
-          <p>{t.presentation.greeting2}</p>
-        </div>
-
-        <div className="order-3 md:col-start-4 md:row-start-1 md:justify-self-end">
-          <div className="relative aspect-square w-full max-w-87.5 md:aspect-auto md:h-87.5 md:w-87.5 md:shrink-0">
+        <div className="md:col-start-2 md:row-span-2 md:row-start-1">
+          <div className="relative mx-auto aspect-square w-full max-w-72 md:max-w-none">
             <Image
               src="/profile.webp"
               alt={t.presentation.profileImageAlt}
@@ -176,46 +149,33 @@ export function PresentationSection({ socialLinks }: PresentationSectionProps) {
               preload
               loading="eager"
               fetchPriority="high"
-              sizes="(max-width: 767px) min(100vw - 2rem, 350px), 350px"
+              sizes="(max-width: 767px) 288px, 352px"
               className="rounded-4xl object-cover"
             />
           </div>
         </div>
 
-        <div
-          className={`order-4 md:col-span-2 xl:col-span-3 md:col-start-1 md:row-start-2 md:self-end transition-all ${APPEAR_DURATION_CLASS} ease-out ${
-            visibleBlocks.links
-              ? "opacity-100 translate-x-0"
-              : "opacity-0 -translate-x-8"
-          }`}
-        >
-          <ul className="grid grid-cols-4 gap-4 xl:grid-cols-12 xl:gap-6">
-            {socialLinks.map((socialLink) => {
-              const Icon = SOCIAL_ICONS[socialLink.icon];
-              return (
-                <li key={socialLink.label} className="col-span-1 xl:col-span-2">
-                  <Link
-                    href={socialLink.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    prefetch={
-                      socialLink.href.startsWith("http") ||
-                      socialLink.href.endsWith(".pdf")
-                        ? false
-                        : undefined
-                    }
-                    className="flex flex-col justify-center pt-3 pb-2 xl:flex-row items-center xl:justify-start gap-2 bg-main hover:bg-main/80 transition-colors duration-200 text-white xl:px-4 xl:py-2 rounded-full aspect-square xl:aspect-auto"
-                    aria-label={`${socialLink.label} - ${t.a11y.opensInNewWindow}`}
-                  >
-                    <Icon className="h-8 w-8 xl:w-6 xl:h-6 mx-auto xl:mx-0" />
-                    <span className="block text-xs xl:text-base xl:inline">
-                      {socialLink.label}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+        <div className="flex min-w-0 flex-col gap-6 md:col-start-1 md:row-start-2">
+          <div
+            className={`font-bold text-left transition-all ${APPEAR_DURATION_CLASS} ease-out ${
+              visibleBlocks.paragraph
+                ? "opacity-100 translate-x-0"
+                : "opacity-0 -translate-x-8"
+            }`}
+          >
+            <p>{t.presentation.greeting1}</p>
+            <p>{t.presentation.greeting2}</p>
+          </div>
+
+          <div
+            className={`transition-all ${APPEAR_DURATION_CLASS} ease-out ${
+              visibleBlocks.links
+                ? "opacity-100 translate-x-0"
+                : "opacity-0 -translate-x-8"
+            }`}
+          >
+            <SocialLinks links={socialLinks} />
+          </div>
         </div>
       </div>
     </section>

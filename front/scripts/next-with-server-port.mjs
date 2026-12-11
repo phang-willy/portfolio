@@ -43,6 +43,27 @@ const loadEnvFile = (envPath) => {
 
 const port = process.env.SERVER_PORT ?? process.env.PORT ?? "3000";
 
+const passthroughArgs = process.argv.slice(3);
+const pollingRequested =
+  process.env.WATCHPACK_POLLING != null &&
+  process.env.WATCHPACK_POLLING !== "" &&
+  process.env.WATCHPACK_POLLING !== "false";
+const useWebpackPolling = mode === "dev" && pollingRequested;
+const nextArgs = useWebpackPolling
+  ? [
+      ...passthroughArgs.filter(
+        (arg) => arg !== "--turbo" && arg !== "--turbopack",
+      ),
+      "--webpack",
+    ]
+  : passthroughArgs;
+
+if (useWebpackPolling) {
+  console.log(
+    "WATCHPACK_POLLING is set; starting Next with webpack so Docker file changes are detected.",
+  );
+}
+
 const nextBin = path.join(
   process.cwd(),
   "node_modules",
@@ -54,7 +75,7 @@ const nextBin = path.join(
 
 const child = spawn(
   process.execPath,
-  [nextBin, mode, "-H", "0.0.0.0", "-p", port, ...process.argv.slice(3)],
+  [nextBin, mode, "-H", "0.0.0.0", "-p", port, ...nextArgs],
   {
     stdio: "inherit",
     env: process.env,
