@@ -1,7 +1,7 @@
 export const fr = {
   meta: {
-    homeTitle: "Portfolio - Développeur Full Stack",
-    homeDescription: "Portfolio - Développeur Full Stack",
+    homeTitle: "Portfolio - Développeur Full-stack",
+    homeDescription: "Portfolio - Développeur Full-stack",
     legalsTitle: "Mentions légales",
     legalsDescription:
       "Informations légales du site: éditeur, hébergement et conditions d'utilisation.",
@@ -48,7 +48,7 @@ export const fr = {
   },
   presentation: {
     titleLine1: "Développeur",
-    titleLine2: "Full Stack",
+    titleLine2: "Full-stack",
     greeting1: "Bonjour, je suis Willy PHANG",
     greeting2: "Passionné par le développement web !",
     profileImageAlt: "PHANG Willy",
@@ -71,7 +71,7 @@ export const fr = {
     titleLine1: "Des services pensés",
     titleLine2: "pour vos objectifs",
     intro:
-      "Développeur Full Stack, j'accompagne vos projets de la conception à la mise en production, avec des solutions fiables, performantes et adaptées à votre activité.",
+      "Développeur Full-stack, j'accompagne vos projets de la conception à la mise en production, avec des solutions fiables, performantes et adaptées à votre activité.",
     contactCta: "Me contacter",
     learnMoreForService: "Me contacter concernant : {service}",
   },
@@ -93,13 +93,13 @@ export const fr = {
     description:
       "Découvrez mes projets avec leur contexte, les technologies utilisées",
     hoverHint: "Passer votre souris sur un projet pour en savoir plus.",
-    seeAll: "Voir tous les projets",
+    seeAll: "Voir tous mes projets",
+    open: "En savoir plus",
     empty: "Aucun projet pour le moment.",
     page: {
       title: "Explorer mes projets",
       intro:
         "Venez découvrir mes projets avec leur contexte, les technologies utilisées et les résultats obtenus.",
-      hoverHintDesktop: "Passer votre souris sur un projet pour en savoir plus.",
     },
     detail: {
       backToProjects: "Retour aux projets",
@@ -122,17 +122,17 @@ export const fr = {
     quote3:
       "Si mon approche vous parle, ce sera un plaisir d'échanger sur votre projet.",
     name: "Willy PHANG",
-    role: "Développeur Full Stack",
-    profileAlt: "PHANG Willy - Développeur Full Stack",
+    role: "Développeur Full-stack",
+    profileAlt: "PHANG Willy - Développeur Full-stack",
     sectionAriaLabel: "Message",
   },
   contact: {
     metaTitle: "Contact",
     metaDescription:
-      "Contactez pour une mission, une collaboration ou un échange.",
+      "Un projet en tête? Vous pouvez me contacter pour une mission, une collaboration ou simplement échanger autour d'un projet web.",
     title: "Contact",
     intro:
-      "Vous pouvez me contacter pour une mission, une collaboration ou simplement échanger autour d'un projet web. Utilise le formulaire ci-dessous : je réponds dès que possible.",
+      "Un projet en tête? Vous pouvez me contacter pour une mission, une collaboration ou simplement échanger autour d'un projet web",
     legalLeadIn:
       "En envoyant ce formulaire, vous acceptez le traitement des données indiquées dans les",
     legalLink: "mentions légales",

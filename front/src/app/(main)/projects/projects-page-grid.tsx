@@ -16,7 +16,7 @@ export function ProjectsPageGrid({ projects, locale }: ProjectsPageGridProps) {
     useScrollRevealGroup(projects.length);
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8">
+    <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
       {projects.map((project, index) => (
         <ProjectCard
           key={project.id}
@@ -25,6 +25,7 @@ export function ProjectsPageGrid({ projects, locale }: ProjectsPageGridProps) {
           imageAlt={project.imageAlt}
           title={project.name}
           description={project.description}
+          stacks={project.stacks}
           dataProjectIndex={index}
           dataRevealIndex={index}
           cardRef={setBlockRef(index)}

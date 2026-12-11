@@ -7,6 +7,10 @@ import maplibregl from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 
 const PARIS_CENTER: [number, number] = [2.3522, 48.8566];
+const GLOBE_ZOOM = 3.3;
+const PIN_COLOR = "#005694";
+const PIN_WIDTH = 32;
+const PIN_HEIGHT = 40;
 
 const CARTO_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>';
@@ -22,6 +26,12 @@ function cartoRasterStyle(dark: boolean): StyleSpecification {
   const path = dark ? "dark_all" : "light_all";
   return {
     version: 8,
+    projection: { type: "globe" },
+    sky: {
+      "sky-color": dark ? "#0b1020" : "#9ec4e4",
+      "horizon-color": dark ? "#1c2a44" : "#f7f4ef",
+      "atmosphere-blend": 0.85,
+    },
     sources: {
       carto: {
         type: "raster",
@@ -59,24 +69,136 @@ const collapseMapLibreAttribution = (map: maplibregl.Map) => {
   attrib.classList.remove("maplibregl-compact-show");
 };
 
-const createParisMarkerElement = (availabilityLabel: string) => {
-  const root = document.createElement("div");
-  root.className =
-    "flex w-max max-w-[min(260px,85vw)] flex-col items-center pointer-events-none select-none";
+const wrapLabelLines = (
+  context: CanvasRenderingContext2D,
+  label: string,
+  maxWidth: number,
+) => {
+  const words = label.split(/\s+/).filter(Boolean);
+  const lines: Array<string> = [];
+  let currentLine = "";
 
-  const bubble = document.createElement("div");
-  bubble.className =
-    "mb-1 rounded-lg border border-main bg-white/95 px-3 py-2 text-center text-xs font-semibold text-black shadow-md backdrop-blur-sm dark:bg-dark-500/95 dark:text-white sm:text-sm";
-  bubble.textContent = availabilityLabel;
+  for (const word of words) {
+    const nextLine = currentLine ? `${currentLine} ${word}` : word;
+    if (context.measureText(nextLine).width > maxWidth && currentLine) {
+      lines.push(currentLine);
+      currentLine = word;
+    } else {
+      currentLine = nextLine;
+    }
+  }
 
-  const pin = document.createElement("div");
-  pin.className = "text-main drop-shadow-md";
-  pin.setAttribute("aria-hidden", "true");
-  pin.innerHTML = `<svg width="32" height="40" viewBox="0 0 24 36" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M12 0C5.4 0 0 5.4 0 12c0 9 12 24 12 24s12-15 12-24C24 5.4 18.6 0 12 0z"/><circle cx="12" cy="11" r="3.5" fill="white"/></svg>`;
+  if (currentLine) lines.push(currentLine);
+  return lines;
+};
 
-  root.appendChild(bubble);
-  root.appendChild(pin);
-  return root;
+/** Image unique : la pointe du poinçon est le bord bas, ancré sur Paris par la couche symbole. */
+const createParisMarkerImage = (label: string, dark: boolean) => {
+  const font = "600 13px Roboto, Arial, sans-serif";
+  const maxTextWidth = 240;
+  const lineHeight = 18;
+  const paddingX = 12;
+  const paddingY = 8;
+  const gap = 6;
+  const pixelRatio = 2;
+  const measureCanvas = document.createElement("canvas");
+  const measureContext = measureCanvas.getContext("2d");
+  if (!measureContext) return null;
+
+  measureContext.font = font;
+  const lines = wrapLabelLines(measureContext, label, maxTextWidth);
+  const textWidth = Math.max(
+    ...lines.map((line) => measureContext.measureText(line).width),
+    0,
+  );
+  const bubbleWidth = Math.ceil(textWidth + paddingX * 2);
+  const bubbleHeight = Math.ceil(lines.length * lineHeight + paddingY * 2);
+  const width = Math.max(bubbleWidth, PIN_WIDTH);
+  const height = bubbleHeight + gap + PIN_HEIGHT;
+  const canvas = document.createElement("canvas");
+  canvas.width = width * pixelRatio;
+  canvas.height = height * pixelRatio;
+  const context = canvas.getContext("2d");
+  if (!context) return null;
+
+  context.scale(pixelRatio, pixelRatio);
+  const bubbleX = (width - bubbleWidth) / 2;
+  const radius = 8;
+  context.beginPath();
+  context.moveTo(bubbleX + radius, 0);
+  context.arcTo(bubbleX + bubbleWidth, 0, bubbleX + bubbleWidth, bubbleHeight, radius);
+  context.arcTo(bubbleX + bubbleWidth, bubbleHeight, bubbleX, bubbleHeight, radius);
+  context.arcTo(bubbleX, bubbleHeight, bubbleX, 0, radius);
+  context.arcTo(bubbleX, 0, bubbleX + bubbleWidth, 0, radius);
+  context.closePath();
+  context.fillStyle = dark ? "rgba(26, 26, 26, 0.95)" : "rgba(255, 255, 255, 0.95)";
+  context.fill();
+  context.lineWidth = 1;
+  context.strokeStyle = PIN_COLOR;
+  context.stroke();
+  context.font = font;
+  context.fillStyle = dark ? "#ffffff" : "#111111";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  lines.forEach((line, index) => {
+    context.fillText(
+      line,
+      width / 2,
+      paddingY + lineHeight * index + lineHeight / 2,
+    );
+  });
+
+  context.save();
+  context.translate((width - PIN_WIDTH) / 2, bubbleHeight + gap);
+  context.scale(PIN_WIDTH / 24, PIN_HEIGHT / 36);
+  context.fillStyle = PIN_COLOR;
+  context.fill(
+    new Path2D(
+      "M12 0C5.4 0 0 5.4 0 12c0 9 12 24 12 24s12-15 12-24C24 5.4 18.6 0 12 0z",
+    ),
+  );
+  context.fillStyle = "#ffffff";
+  context.beginPath();
+  context.arc(12, 11, 3.5, 0, Math.PI * 2);
+  context.fill();
+  context.restore();
+
+  return {
+    image: context.getImageData(0, 0, canvas.width, canvas.height),
+    pixelRatio,
+  };
+};
+
+const addParisMarker = (
+  map: maplibregl.Map,
+  label: string,
+  dark: boolean,
+) => {
+  const image = createParisMarkerImage(label, dark);
+  if (!image) return;
+
+  map.addImage("paris-marker", image.image, { pixelRatio: image.pixelRatio });
+  map.addSource("paris", {
+    type: "geojson",
+    data: {
+      type: "Feature",
+      properties: {},
+      geometry: { type: "Point", coordinates: PARIS_CENTER },
+    } as const,
+  });
+  map.addLayer({
+    id: "paris-marker",
+    type: "symbol",
+    source: "paris",
+    layout: {
+      "icon-image": "paris-marker",
+      "icon-anchor": "bottom",
+      "icon-allow-overlap": true,
+      "icon-ignore-placement": true,
+      "icon-pitch-alignment": "viewport",
+      "icon-rotation-alignment": "viewport",
+    },
+  });
 };
 
 export const ParisMap = () => {
@@ -97,7 +219,7 @@ export const ParisMap = () => {
       container: el,
       style: cartoRasterStyle(isDark),
       center: PARIS_CENTER,
-      zoom: 11,
+      zoom: GLOBE_ZOOM,
       interactive: false,
     });
 
@@ -113,12 +235,9 @@ export const ParisMap = () => {
 
     const onReady = () => {
       collapseMapLibreAttribution(map);
-      new maplibregl.Marker({
-        element: createParisMarkerElement(availabilityLabel),
-        anchor: "bottom",
-      })
-        .setLngLat(PARIS_CENTER)
-        .addTo(map);
+      map.setProjection({ type: "globe" });
+      map.jumpTo({ center: PARIS_CENTER, zoom: GLOBE_ZOOM });
+      addParisMarker(map, availabilityLabel, isDark);
     };
 
     if (map.isStyleLoaded()) {
@@ -136,7 +255,7 @@ export const ParisMap = () => {
     <div className="relative w-full">
       <div
         ref={containerRef}
-        className="h-[min(50vh,420px)] w-full md:h-[min(55vh,480px)]"
+        className={`h-[min(50vh,420px)] w-full md:h-[min(55vh,480px)] ${isDark ? "bg-[#0b1020]" : "bg-[#9ec4e4]"}`}
         role="img"
         aria-label={availabilityLabel}
       />
