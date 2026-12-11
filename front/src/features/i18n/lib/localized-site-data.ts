@@ -1,4 +1,4 @@
-import type { SocialLink } from "@/app/(main)/sections/presentation-section";
+import type { SocialLink } from "@/components/social-links";
 import type { ExperienceItem } from "@/app/(main)/sections/experiences-section";
 import type { ServiceItem } from "@/app/(main)/sections/services-section";
 import type { ProjectItem } from "@/app/(main)/sections/projects-section";
@@ -109,6 +109,10 @@ export function projectItemsForLocale(
       imageAlt: view.imageAlt,
       title: view.name,
       description: view.description,
+      stacks: view.stacks.map((stack) => ({
+        name: stack.name,
+        image: stack.image,
+      })),
     };
   });
 }

@@ -19,6 +19,7 @@ export type ProjectItem = {
   imageAlt: string;
   title: string;
   description: string;
+  stacks: Array<{ name: string; image: string | null }>;
 };
 
 type ProjectsSectionProps = {
@@ -119,16 +120,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
         <p className="text-lg text-gray-500 leading-8">{t.project.empty}</p>
       ) : (
         <>
-          <div
-            className={`hidden md:block transition-opacity duration-300 ${
-              visibleMap["hover-hint"] ? "opacity-100" : "opacity-0"
-            }`}
-          >
-            <p className="text-center text-gray-500 leading-8">
-              {t.project.hoverHint}
-            </p>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-8">
+          <ul className="grid grid-cols-1 gap-8 md:grid-cols-4">
             {projects.map((project, index) => (
               <ProjectCard
                 key={project.title}
@@ -136,6 +128,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                 imageAlt={project.imageAlt}
                 title={project.title}
                 description={project.description}
+                stacks={project.stacks}
                 href={buildLocalizedPathname(`/projects/${project.id}`, locale)}
                 cardRef={(node) => {
                   projectCardRefs.current[index] = node;
@@ -148,7 +141,7 @@ export function ProjectsSection({ projects }: ProjectsSectionProps) {
                 }
               />
             ))}
-          </div>
+          </ul>
           <footer className="flex justify-center">
             <Link
               href={projectsHref}

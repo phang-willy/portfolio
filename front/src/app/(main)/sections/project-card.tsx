@@ -1,15 +1,23 @@
 "use client";
 
 import Link from "next/link";
-import { ProjectImage } from "@/components/project-image";
+import { LuArrowRight } from "react-icons/lu";
 import type { Ref } from "react";
+import { ProjectImage } from "@/components/project-image";
 import { APPEAR_DURATION_CLASS } from "@/features/animations/constants/appear";
+import { useI18n } from "@/features/i18n/hooks/use-i18n";
+
+export type ProjectCardStack = {
+  name: string;
+  image: string | null;
+};
 
 export type ProjectCardProps = {
   imageSrc: string;
   imageAlt: string;
   title: string;
   description: string;
+  stacks?: Array<ProjectCardStack>;
   /** La carte entière est un lien vers cette URL (ex. `/projects/{id}`). */
   href: string;
   visibilityClass: string;
@@ -26,6 +34,7 @@ export function ProjectCard({
   imageAlt,
   title,
   description,
+  stacks = [],
   href,
   visibilityClass,
   transitionDelayMs,
@@ -33,39 +42,61 @@ export function ProjectCard({
   dataProjectIndex,
   dataRevealIndex,
 }: ProjectCardProps) {
-  const shellClass = `bg-gray-200 dark:bg-gray-800 group relative aspect-square overflow-hidden rounded-3xl transition-all ${APPEAR_DURATION_CLASS} ease-out ${visibilityClass} border`;
+  const { t } = useI18n();
+  const eyebrow = stacks
+    .slice(0, 3)
+    .map((stack) => stack.name)
+    .join(" · ");
   const delayStyle =
     transitionDelayMs !== undefined
       ? ({ transitionDelay: `${transitionDelayMs}ms` } as const)
       : undefined;
 
-  const inner = (
-    <>
-      <ProjectImage
-        src={imageSrc}
-        alt={imageAlt}
-        fill
-        sizes="(max-width: 767px) min(100vw - 2rem, 560px), 280px"
-        className="absolute inset-0 h-full w-full object-contain"
-      />
-      <div className="absolute inset-0 bg-black/70 transition-colors duration-300 md:bg-black/70 group-hover:bg-black/80   group-focus-visible:bg-black/80" />
-      <div className="absolute inset-0 flex flex-col justify-end gap-4 p-6 text-white opacity-100 translate-y-0 transition-all duration-300 md:opacity-0 md:translate-y-4 group-hover:opacity-100 group-hover:translate-y-0 group-focus-visible:opacity-100 group-focus-visible:translate-y-0">
-        <h4 className="text-2xl font-bold leading-tight">{title}</h4>
-        <p className="leading-7 text-white">{description}</p>
-      </div>
-    </>
-  );
-
   return (
-    <Link
-      href={href}
-      ref={cardRef as Ref<HTMLAnchorElement>}
-      data-project-index={dataProjectIndex}
-      data-reveal-index={dataRevealIndex}
-      style={delayStyle}
-      className={`${shellClass} block outline-none ring-offset-2 ring-offset-background focus-visible:ring-2 focus-visible:ring-main`}
-    >
-      {inner}
-    </Link>
+    <li className="list-none h-full">
+      <Link
+        href={href}
+        ref={cardRef as Ref<HTMLAnchorElement>}
+        data-project-index={dataProjectIndex}
+        data-reveal-index={dataRevealIndex}
+        style={delayStyle}
+        className={`group flex flex-col gap-5 h-full rounded-3xl border outline-none ring-offset-2 ring-offset-background transition-all ease-out focus-visible:ring-2 focus-visible:ring-main bg-gray-100 dark:bg-dark-500 ${APPEAR_DURATION_CLASS} ${visibilityClass}`}
+      >
+        <div className="rounded-2xl border">
+          <div className="relative aspect-4/3 overflow-hidden rounded-xl">
+            <ProjectImage
+              src={imageSrc}
+              alt={imageAlt}
+              fill
+              sizes="(max-width: 767px) min(100vw - 3rem, 640px), 500px"
+              className="object-cover scale-100 transition-transform duration-500 ease-out group-hover:scale-105 group-focus-visible:scale-105"
+            />
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-4 p-4 grow">
+          {eyebrow ? (
+            <p className="text-xs font-medium uppercase tracking-[0.16em] text-gray-500">
+              {eyebrow}
+            </p>
+          ) : null}
+          <h4 className="font-semibold uppercase leading-[0.9] text-[clamp(1.75rem,8cqw,2.75rem)]">
+            <span className="text-main">{title}</span>
+          </h4>
+          {description ? (
+            <p className="line-clamp-3 text-base leading-7 text-gray-600 dark:text-gray-300">
+              {description}
+            </p>
+          ) : null}
+          <span className="mt-auto inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wide text-main">
+            {t.project.open}
+            <LuArrowRight
+              className="size-4 transition-transform duration-200 group-hover:translate-x-1"
+              aria-hidden
+            />
+          </span>
+        </div>
+      </Link>
+    </li>
   );
 }
