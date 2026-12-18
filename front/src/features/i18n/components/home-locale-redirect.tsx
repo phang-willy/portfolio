@@ -7,8 +7,8 @@ import { homeLocaleRedirectPath } from "@/features/i18n/lib/locale-cookie";
 import { readLocaleCookie } from "@/features/i18n/lib/locale-cookie-client";
 
 /**
- * Le script beforeInteractive ne couvre que le premier document.
- * Ici, une navigation client vers `/` relit le cookie et ouvre `/en` si besoin.
+ * Avant le premier affichage : langue du document, et accueil anglais
+ * si le cookie `en` est posé. Le proxy redirige aussi le premier chargement de `/`.
  */
 export function HomeLocaleRedirect() {
   const pathname = usePathname();

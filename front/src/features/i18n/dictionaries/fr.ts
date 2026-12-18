@@ -10,6 +10,10 @@ export const fr = {
   },
   a11y: {
     opensInNewWindow: "s'ouvre dans une nouvelle fenêtre",
+    scrollTop: "Remonter en haut",
+    loading: "Chargement de la page",
+    loadingFailed: "Le chargement n'a pas abouti.",
+    loadingRetry: "Réessayer",
   },
   nav: {
     homeSr: "Accueil",
@@ -23,6 +27,15 @@ export const fr = {
   footer: {
     legals: "Mentions légales",
     contact: "Contact",
+    home: "Accueil",
+    projects: "Projets",
+    tagline:
+      "Développeur full-stack basé à Paris. Je construis des sites vitrines, des applications métier, des extensions et des plateformes e-commerce.",
+    navTitle: "Navigation",
+    ctaTitle: "Un projet en tête ?",
+    ctaBody: "Une mission, une collaboration, ou simplement un échange.",
+    cta: "Me contacter",
+    rights: "Tous droits réservés.",
   },
   language: {
     menuLabel: "Langue",
@@ -51,6 +64,7 @@ export const fr = {
     titleLine2: "Full-stack",
     greeting1: "Bonjour, je suis Willy PHANG",
     greeting2: "Passionné par le développement web !",
+    greeting3: "Je construis des sites vitrines, des applications métier, des extensions et des plateformes e-commerce.",
     profileImageAlt: "PHANG Willy",
   },
   about: {
@@ -146,7 +160,8 @@ export const fr = {
         "Remplissez tous les champs obligatoires pour activer l'envoi.",
       submitHintFooter:
         "Complétez tous les champs obligatoires : le bouton d'envoi s'activera automatiquement.",
-      submitHintRequired: "Les champs marqués d'un astérisque sont obligatoires.",
+      submitHintRequired:
+        "Les champs marqués d'un astérisque sont obligatoires.",
       success: "Votre message a bien été envoyé. Merci !",
       errors: {
         rateLimitHealthcheck:
@@ -154,7 +169,8 @@ export const fr = {
         invalidServerResponse:
           "Réponse du serveur invalide. Réessayez plus tard.",
         genericSubmit: "Une erreur est survenue. Réessayez plus tard.",
-        network: "Impossible de contacter le serveur. Vérifiez votre connexion.",
+        network:
+          "Impossible de contacter le serveur. Vérifiez votre connexion.",
         unavailableGeneric:
           "Le formulaire de contact est momentanément indisponible.\nNous vous prions de nous excuser pour la gêne occasionnée.\nPour toute demande, merci de vous reporter aux coordonnées figurant dans les mentions légales.",
       },
@@ -169,26 +185,26 @@ export const fr = {
       },
     },
     email_brevo: {
-      OBJECT : "Merci beaucoup pour votre message !",
-      BODY : {
-        LINE1 : "Bonjour, Bonsoir",
-        LINE2 : "Merci pour votre message.",
-        LINE3 : "Nous avons bien reçu votre demande concernant :",
+      OBJECT: "Merci beaucoup pour votre message !",
+      BODY: {
+        LINE1: "Bonjour, Bonsoir",
+        LINE2: "Merci pour votre message.",
+        LINE3: "Nous avons bien reçu votre demande concernant :",
       },
-      LABEL : {
-        LASTNAME : "NOM :",
-        FIRSTNAME : "PRENOM :",
-        EMAIL : "EMAIL :",
-        PHONENUMBER : "TELEPHONE :",
-        COMPANY : "ENTREPRISE :",
-        TITLE : "TITRE :",
-        MESSAGE : "MESSAGE :",
+      LABEL: {
+        LASTNAME: "NOM :",
+        FIRSTNAME: "PRENOM :",
+        EMAIL: "EMAIL :",
+        PHONENUMBER: "TELEPHONE :",
+        COMPANY: "ENTREPRISE :",
+        TITLE: "TITRE :",
+        MESSAGE: "MESSAGE :",
       },
       FOOTER: {
         FOLLOW: "Me retrouver sur",
-        UNFOLLOW: "Se désinsrire"
-      }
-    }
+        UNFOLLOW: "Se désinsrire",
+      },
+    },
   },
   legals: {
     title: "Mentions légales",

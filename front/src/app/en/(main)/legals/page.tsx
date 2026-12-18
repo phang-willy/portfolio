@@ -1,7 +1,4 @@
-import {
-  LegalsPage,
-  buildLegalsMetadata,
-} from "@/app/(main)/legals/legals-page";
+import { LegalsPage, buildLegalsMetadata } from "@/features/legals/legals-page";
 
 export const metadata = buildLegalsMetadata("en");
 

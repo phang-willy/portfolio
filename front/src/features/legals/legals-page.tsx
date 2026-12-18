@@ -1,3 +1,4 @@
+import { PageIntro } from "@/components/ui/page-intro";
 import type { AppLocale } from "@/features/i18n/config/locales";
 import { getDictionary } from "@/features/i18n/dictionaries/get-dictionary";
 import { localizedAlternates } from "@/features/i18n/lib/localized-alternates";
@@ -29,30 +30,34 @@ export function LegalsPage({ locale }: { locale: AppLocale }) {
 
   return (
     <section
-      className="container mx-auto px-4 py-10"
+      className="container mx-auto px-4 py-16 md:py-24"
       aria-labelledby="legals-page-title"
     >
-      <div className="grid grid-cols-1 gap-8">
-        <h1 id="legals-page-title" className="text-3xl font-bold">
-          {t.title}
-        </h1>
+      <div className="mx-auto flex max-w-3xl flex-col gap-10">
+        <PageIntro title={t.title} titleId="legals-page-title" />
         <article className="flex flex-col gap-2">
-          <h2 className="text-2xl font-bold">{t.publicationDirector}</h2>
+          <h2 className="font-oswald text-2xl font-semibold uppercase">
+            {t.publicationDirector}
+          </h2>
           <p>PHANG Willy</p>
         </article>
         <article className="flex flex-col gap-2">
-          <h2 className="text-2xl font-bold">{t.hosting}</h2>
+          <h2 className="font-oswald text-2xl font-semibold uppercase">
+            {t.hosting}
+          </h2>
           <p>Hostinger International Ltd</p>
           <p>61 Lordou Vironos Street, 6023 Larnaca, Chypre</p>
         </article>
         <article className="flex flex-col gap-2">
-          <h2 className="text-2xl font-bold">{t.contact}</h2>
+          <h2 className="font-oswald text-2xl font-semibold uppercase">
+            {t.contact}
+          </h2>
           <p>
             {t.emailLabel}{" "}
             <Link
               href="mailto:pro.phang.willy@gmail.com"
               rel="noopener noreferrer"
-              className="group text-main hover:text-main/80 focus-visible:text-main/80 transition-colors duration-200"
+              className="text-main transition-colors duration-200 hover:text-main/80"
             >
               pro.phang.willy@gmail.com
             </Link>
@@ -62,7 +67,7 @@ export function LegalsPage({ locale }: { locale: AppLocale }) {
             <Link
               href="tel:+33698259462"
               rel="noopener noreferrer"
-              className="group text-main hover:text-main/80 focus-visible:text-main/80 transition-colors duration-200"
+              className="text-main transition-colors duration-200 hover:text-main/80"
             >
               (+33) 06 98 25 94 62
             </Link>
@@ -73,7 +78,7 @@ export function LegalsPage({ locale }: { locale: AppLocale }) {
               href="https://www.linkedin.com/in/phang-willy/"
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center text-main hover:text-main/80 focus-visible:text-main/80 transition-colors duration-200"
+              className="group inline-flex items-center text-main transition-colors duration-200 hover:text-main/80"
             >
               Phang Willy{" "}
               <LuArrowUpRight
@@ -87,26 +92,30 @@ export function LegalsPage({ locale }: { locale: AppLocale }) {
             {t.contactLinkPrefix}{" "}
             <Link
               href={contactHref}
-              className="text-main hover:text-main/80 transition-colors duration-200"
+              className="text-main transition-colors duration-200 hover:text-main/80"
             >
               {t.contactPageLink}
             </Link>
           </p>
         </article>
         <article className="flex flex-col gap-2">
-          <h2 className="text-2xl font-bold">{t.cookies}</h2>
-          <p>{t.cookiesBody}</p>
+          <h2 className="font-oswald text-2xl font-semibold uppercase">
+            {t.cookies}
+          </h2>
+          <p className="leading-7">{t.cookiesBody}</p>
         </article>
         <article className="flex flex-col gap-2">
-          <h2 className="text-2xl font-bold">{t.personalData}</h2>
-          <p>{t.pData1}</p>
-          <p>
+          <h2 className="font-oswald text-2xl font-semibold uppercase">
+            {t.personalData}
+          </h2>
+          <p className="leading-7">{t.pData1}</p>
+          <p className="leading-7">
             {t.pData2Lead}{" "}
             <Link
               href="https://www.brevo.com/"
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center text-main hover:text-main/80 focus-visible:text-main/80 transition-colors duration-200"
+              className="group inline-flex items-center text-main transition-colors duration-200 hover:text-main/80"
             >
               {t.pData2Brevo}{" "}
               <LuArrowUpRight
@@ -117,15 +126,15 @@ export function LegalsPage({ locale }: { locale: AppLocale }) {
             </Link>
             {t.pData2Trail}
           </p>
-          <p>{t.pData3}</p>
-          <p>{t.pData4}</p>
-          <p>
+          <p className="leading-7">{t.pData3}</p>
+          <p className="leading-7">{t.pData4}</p>
+          <p className="leading-7">
             {t.pData5Lead}{" "}
             <Link
               href="https://www.cnil.fr/fr/reglement-europeen-protection-donnees"
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center text-main hover:text-main/80 focus-visible:text-main/80 transition-colors duration-200"
+              className="group inline-flex items-center text-main transition-colors duration-200 hover:text-main/80"
             >
               <span>{t.gdpr}</span>{" "}
               <LuArrowUpRight
@@ -138,7 +147,7 @@ export function LegalsPage({ locale }: { locale: AppLocale }) {
             <Link
               href="mailto:pro.phang.willy@gmail.com"
               rel="noopener noreferrer"
-              className="group text-main hover:text-main/80 focus-visible:text-main/80 transition-colors duration-200"
+              className="text-main transition-colors duration-200 hover:text-main/80"
             >
               pro.phang.willy@gmail.com
             </Link>
