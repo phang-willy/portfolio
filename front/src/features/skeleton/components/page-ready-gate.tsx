@@ -3,7 +3,15 @@
 import { PageSkeleton } from "@/features/skeleton/components/page-skeleton";
 import { pageAssetsStatus } from "@/features/skeleton/lib/page-assets";
 import { usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+
+function useIsClient() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+}
 
 const FAILED_GRACE_MS = 600;
 const STALL_MS = 60000;
@@ -88,7 +96,6 @@ export function PageReadyGate({ children }: { children: ReactNode }) {
       timer = window.setTimeout(tick, 80);
     };
 
-    window.scrollTo(0, 0);
     const frame = requestAnimationFrame(() => {
       tick();
       void document.fonts.ready.then(() => {
@@ -120,8 +127,13 @@ export function PageReadyGate({ children }: { children: ReactNode }) {
     const body = document.body;
     const previousHtmlOverflow = html.style.overflow;
     const previousBodyOverflow = body.style.overflow;
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
     html.style.overflow = "hidden";
     body.style.overflow = "hidden";
+    if (window.scrollX !== scrollX || window.scrollY !== scrollY) {
+      window.scrollTo(scrollX, scrollY);
+    }
 
     const stopScroll = (event: Event) => {
       event.preventDefault();
@@ -145,6 +157,7 @@ export function PageReadyGate({ children }: { children: ReactNode }) {
     };
   }, [status]);
 
+  const isClient = useIsClient();
   const covered = status !== "ready";
 
   return (
@@ -154,7 +167,7 @@ export function PageReadyGate({ children }: { children: ReactNode }) {
         data-page-cover={covered ? "" : undefined}
         className={covered ? "invisible" : undefined}
         suppressHydrationWarning
-        {...(covered ? { inert: true, "aria-hidden": true } : {})}
+        {...(isClient && covered ? { inert: true, "aria-hidden": true } : {})}
       >
         {children}
       </div>
@@ -163,8 +176,6 @@ export function PageReadyGate({ children }: { children: ReactNode }) {
         <style>{`
           [data-page-cover] { visibility: visible !important; }
           [data-page-skeleton] { display: none !important; }
-          html:has([data-page-cover]),
-          body:has([data-page-cover]) { overflow: auto !important; }
         `}</style>
       </noscript>
     </>

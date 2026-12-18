@@ -71,8 +71,3 @@
     @apply border-border;
   }
 }
-
-html:has([data-page-cover]),
-body:has([data-page-cover]) {
-  overflow: hidden;
-}
