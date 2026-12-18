@@ -9,7 +9,7 @@ const ParisMap = dynamic(
     ssr: false,
     loading: () => (
       <div
-        className="h-[min(50vh,420px)] w-full animate-pulse bg-gray-200 md:h-[min(55vh,480px)] dark:bg-gray-800"
+        className="h-[min(50vh,420px)] w-full animate-pulse bg-surface md:h-[min(55vh,480px)] dark:bg-ink"
         aria-hidden
       />
     ),
@@ -18,7 +18,7 @@ const ParisMap = dynamic(
 
 export function ContactMap() {
   return (
-    <div className="overflow-hidden rounded-2xl">
+    <div className="overflow-hidden rounded-3xl ring-1 ring-black/10 dark:ring-white/10">
       <ParisMap />
     </div>
   );

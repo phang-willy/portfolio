@@ -1,7 +1,7 @@
 "use client";
 
-import { ProjectCard } from "@/app/(main)/sections/project-card";
-import { useScrollRevealGroup } from "@/features/animations/hooks/use-scroll-reveal-group";
+import { RevealGroup } from "@/features/animations/components/reveal";
+import { ProjectCard } from "@/features/projects/components/project-card";
 import type { AppLocale } from "@/features/i18n/config/locales";
 import { buildLocalizedPathname } from "@/features/i18n/lib/pathname-locale";
 import type { ProjectRecord } from "@/lib/projects";
@@ -12,12 +12,12 @@ type ProjectsPageGridProps = {
 };
 
 export function ProjectsPageGrid({ projects, locale }: ProjectsPageGridProps) {
-  const { setBlockRef, getVisibilityClass, getTransitionDelayMs } =
-    useScrollRevealGroup(projects.length);
-
   return (
-    <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
-      {projects.map((project, index) => (
+    <RevealGroup
+      as="ul"
+      className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3"
+    >
+      {projects.map((project) => (
         <ProjectCard
           key={project.id}
           href={buildLocalizedPathname(`/projects/${project.id}`, locale)}
@@ -26,13 +26,8 @@ export function ProjectsPageGrid({ projects, locale }: ProjectsPageGridProps) {
           title={project.name}
           description={project.description}
           stacks={project.stacks}
-          dataProjectIndex={index}
-          dataRevealIndex={index}
-          cardRef={setBlockRef(index)}
-          transitionDelayMs={getTransitionDelayMs(index)}
-          visibilityClass={getVisibilityClass(index)}
         />
       ))}
-    </div>
+    </RevealGroup>
   );
 }

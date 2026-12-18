@@ -1,4 +1,7 @@
-import { ContactPage, buildContactMetadata } from "@/app/contact/contact-page";
+import {
+  ContactPage,
+  buildContactMetadata,
+} from "@/features/contact/contact-page";
 
 export const metadata = buildContactMetadata("fr");
 

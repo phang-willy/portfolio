@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import { LuArrowUp } from "react-icons/lu";
 import { Button } from "@/components/ui/button";
+import { useI18n } from "@/features/i18n/hooks/use-i18n";
 
 export const ScrollToTopButton = () => {
+  const { t } = useI18n();
   const [isVisible, setIsVisible] = useState(false);
 
   useEffect(() => {
@@ -27,7 +29,7 @@ export const ScrollToTopButton = () => {
       <Button
         variant="outline"
         size="icon"
-        aria-label="Remonter en haut"
+        aria-label={t.a11y.scrollTop}
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
       >
         <LuArrowUp className="w-8 h-8 md:w-6 md:h-6" />

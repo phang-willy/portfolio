@@ -1,11 +1,11 @@
-import { AboutSection } from "@/app/(main)/sections/about-section";
-import { ExperiencesSection } from "@/app/(main)/sections/experiences-section";
-import { MessageSection } from "@/app/(main)/sections/message-section";
-import { PresentationSection } from "@/app/(main)/sections/presentation-section";
+import { AboutSection } from "@/features/home/components/about-section";
+import { ExperiencesSection } from "@/features/home/components/experiences-section";
+import { MessageSection } from "@/features/home/components/message-section";
+import { PresentationSection } from "@/features/home/components/presentation-section";
+import { ProjectsSection } from "@/features/home/components/projects-section";
+import { ServicesSection } from "@/features/home/components/services-section";
+import { StacksSection } from "@/features/home/components/stacks-section";
 import type { SocialLink } from "@/components/social-links";
-import { ProjectsSection } from "@/app/(main)/sections/projects-section";
-import { ServicesSection } from "@/app/(main)/sections/services-section";
-import { StacksSection } from "@/app/(main)/sections/stacks-section";
 import type { AppLocale } from "@/features/i18n/config/locales";
 import { getDictionary } from "@/features/i18n/dictionaries/get-dictionary";
 import {
@@ -42,14 +42,11 @@ export async function HomePage({ locale }: { locale: AppLocale }) {
   const githubStats = await getGithubStats();
 
   const socialLinks: Array<SocialLink> = socialLinksForLocale(locale);
-
   const services = servicesForLocale(locale);
-
   const experiences = experienceItemsForLocale(
     await loadPublicExperiences(),
     locale,
   );
-
   const sortedProjects = await getProjectsByUpdatedAtDesc();
   const projects = projectItemsForLocale(sortedProjects.slice(0, 4), locale);
 

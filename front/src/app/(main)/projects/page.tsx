@@ -1,7 +1,7 @@
 import {
   ProjectsListPage,
   buildProjectsListMetadata,
-} from "@/app/(main)/projects/projects-list-page";
+} from "@/features/projects/projects-list-page";
 
 export const metadata = buildProjectsListMetadata("fr");
 

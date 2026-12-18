@@ -1,7 +1,9 @@
 import type { SocialLink } from "@/components/social-links";
-import type { ExperienceItem } from "@/app/(main)/sections/experiences-section";
-import type { ServiceItem } from "@/app/(main)/sections/services-section";
-import type { ProjectItem } from "@/app/(main)/sections/projects-section";
+import type {
+  ExperienceItem,
+  ProjectItem,
+  ServiceItem,
+} from "@/features/home/types";
 import type { AppLocale } from "@/features/i18n/config/locales";
 import type { PortfolioExperience } from "@/lib/api/experiences";
 import linkData from "@/data/link.json";
@@ -79,8 +81,7 @@ export function projectRecordForLocale(
   locale: AppLocale,
 ): ProjectRecord {
   const preferred = project.language[locale];
-  const fallback =
-    locale === "fr" ? project.language.en : project.language.fr;
+  const fallback = locale === "fr" ? project.language.en : project.language.fr;
   const tr = preferred.name.trim() ? preferred : fallback;
   return {
     id: project.id,
