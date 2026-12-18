@@ -1,7 +1,7 @@
 import {
   ProjectDetailPage,
   generateProjectMetadata,
-} from "@/app/(main)/projects/[id]/project-detail-page";
+} from "@/features/projects/project-detail-page";
 
 // Pas de pré-génération : un rafraîchissement relit Spring. Le JSON reste en cache 300 s en production.
 export const dynamic = "force-dynamic";

@@ -1,5 +1,9 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
+import {
+  homeLocaleRedirectPath,
+  parseLocaleCookieHeader,
+} from "@/features/i18n/lib/locale-cookie";
 import { requestWantsSitemapHtml } from "@/lib/sitemap-html-request";
 
 function applySecurityHeaders(res: NextResponse, request: NextRequest) {
@@ -35,7 +39,14 @@ export function proxy(request: NextRequest) {
     return res;
   }
 
-  const res = NextResponse.next();
+  const localeTarget = homeLocaleRedirectPath(
+    pathname,
+    parseLocaleCookieHeader(request.headers.get("cookie") ?? ""),
+    request.nextUrl.search,
+  );
+  const res = localeTarget
+    ? NextResponse.redirect(new URL(localeTarget, request.url))
+    : NextResponse.next();
   applySecurityHeaders(res, request);
   return res;
 }
