@@ -1,4 +1,4 @@
-import { ProjectDetailContent } from "@/app/(main)/projects/[id]/project-detail-content";
+import { ProjectDetailContent } from "@/features/projects/components/project-detail-content";
 import type { AppLocale } from "@/features/i18n/config/locales";
 import { getDictionary } from "@/features/i18n/dictionaries/get-dictionary";
 import { projectRecordForLocale } from "@/features/i18n/lib/localized-site-data";
@@ -25,7 +25,6 @@ export async function generateProjectMetadata({
   const { id } = await params;
   const raw = await getProjectById(id);
   const d = getDictionary(locale);
-
   const canonicalPath = `/projects/${id}`;
 
   if (!raw) {

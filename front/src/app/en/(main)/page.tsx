@@ -1,4 +1,4 @@
-import { HomePage, buildHomeMetadata } from "@/app/(main)/home-page";
+import { HomePage, buildHomeMetadata } from "@/features/home/home-page";
 
 export const metadata = buildHomeMetadata("en");
 

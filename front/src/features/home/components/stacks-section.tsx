@@ -13,9 +13,9 @@ export function StacksSection({ locale }: StacksSectionProps) {
     <section
       id="stacks"
       aria-label={d.meta.stacksMarqueeAria}
-      className="bg-gray-100 dark:bg-gray-900"
+      className="border-y border-black/5 bg-surface dark:border-white/10 dark:bg-ink"
     >
-      <div className="overflow-hidden container mx-auto p-4 grid grid-cols-1 gap-8">
+      <div className="container mx-auto overflow-hidden px-4">
         <StacksMarqueeStrip />
       </div>
     </section>

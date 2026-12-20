@@ -1,4 +1,5 @@
-import { ProjectsPageGrid } from "@/app/(main)/projects/projects-page-grid";
+import { PageIntro } from "@/components/ui/page-intro";
+import { ProjectsPageGrid } from "@/features/projects/components/projects-page-grid";
 import type { AppLocale } from "@/features/i18n/config/locales";
 import { getDictionary } from "@/features/i18n/dictionaries/get-dictionary";
 import { projectRecordForLocale } from "@/features/i18n/lib/localized-site-data";
@@ -25,35 +26,29 @@ export function buildProjectsListMetadata(locale: AppLocale): Metadata {
 
 export async function ProjectsListPage({ locale }: { locale: AppLocale }) {
   await connection();
-  const projects = (await getProjectsByUpdatedAtDesc()).map((p) =>
-    projectRecordForLocale(p, locale),
+  const projects = (await getProjectsByUpdatedAtDesc()).map((project) =>
+    projectRecordForLocale(project, locale),
   );
   const d = getDictionary(locale);
 
   return (
-    <>
-      <section
-        className="container mx-auto p-4 flex flex-col gap-8 overflow-x-clip"
-        aria-labelledby="projects-page-title"
-      >
-        <div className="flex flex-col gap-8">
-          <h1 id="projects-page-title" className="text-3xl font-bold">
-            {d.project.page.title}
-          </h1>
-          <p className="text-base text-muted-foreground leading-8">
-            {d.project.page.intro}
-          </p>
-        </div>
-        {projects.length === 0 ? (
-          <p className="text-lg text-muted-foreground leading-8">
-            {d.project.empty}
-          </p>
-        ) : (
-          <>
-            <ProjectsPageGrid projects={projects} locale={locale} />
-          </>
-        )}
-      </section>
-    </>
+    <section
+      className="container mx-auto flex flex-col gap-12 overflow-x-clip px-4 py-16 md:py-24"
+      aria-labelledby="projects-page-title"
+    >
+      <PageIntro
+        kicker={d.project.badge}
+        title={d.project.page.title}
+        titleId="projects-page-title"
+        intro={d.project.page.intro}
+      />
+      {projects.length === 0 ? (
+        <p className="text-lg leading-8 text-black/60 dark:text-white/60">
+          {d.project.empty}
+        </p>
+      ) : (
+        <ProjectsPageGrid projects={projects} locale={locale} />
+      )}
+    </section>
   );
 }

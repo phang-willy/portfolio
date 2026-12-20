@@ -11,6 +11,10 @@ export const en: Dictionary = {
   },
   a11y: {
     opensInNewWindow: "opens in a new window",
+    scrollTop: "Back to top",
+    loading: "Loading the page",
+    loadingFailed: "The page did not finish loading.",
+    loadingRetry: "Try again",
   },
   nav: {
     homeSr: "Home",
@@ -24,6 +28,15 @@ export const en: Dictionary = {
   footer: {
     legals: "Legal notice",
     contact: "Contact",
+    home: "Home",
+    projects: "Projects",
+    tagline:
+      "Full-stack developer based in Paris. I build marketing sites, business apps, extensions and e-commerce platforms.",
+    navTitle: "Navigation",
+    ctaTitle: "Have a project in mind?",
+    ctaBody: "A mission, a collaboration, or simply a conversation.",
+    cta: "Contact me",
+    rights: "All rights reserved.",
   },
   language: {
     menuLabel: "Language",
@@ -52,6 +65,7 @@ export const en: Dictionary = {
     titleLine2: "Developer",
     greeting1: "Hello, I'm Willy PHANG",
     greeting2: "Passionate about web development!",
+    greeting3: "I build marketing sites, business apps, extensions and e-commerce platforms.",
     profileImageAlt: "PHANG Willy",
   },
   about: {
@@ -85,8 +99,7 @@ export const en: Dictionary = {
   },
   project: {
     metaTitle: "Projects",
-    metaDescription:
-      "Explore my projects: context, tech stack, and outcomes.",
+    metaDescription: "Explore my projects: context, tech stack, and outcomes.",
     fallbackTitle: "Project",
     badge: "Projects",
     title: "Explore my projects",
@@ -162,7 +175,7 @@ export const en: Dictionary = {
         email: "Email address",
         phone: "Phone",
         company: "Company",
-        title: "Job title",
+        title: "Subject",
         message: "Message",
       },
     },
