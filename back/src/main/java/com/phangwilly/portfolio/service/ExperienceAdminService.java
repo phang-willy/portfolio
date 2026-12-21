@@ -267,7 +267,7 @@ public class ExperienceAdminService {
       experience.getSlug(),
       experience.getRole(),
       experience.getSummary(),
-      experience.getContent()
+      RichTextSanitizer.sanitize(experience.getContent())
     );
   }
 
@@ -297,7 +297,7 @@ public class ExperienceAdminService {
         locale.role().trim(),
         company,
         normalizeOptional(locale.summary()),
-        normalizeOptional(locale.content()),
+        RichTextSanitizer.sanitizeNullable(locale.content()),
         contractType,
         lang
       )
@@ -320,7 +320,7 @@ public class ExperienceAdminService {
       locale.role().trim(),
       company,
       normalizeOptional(locale.summary()),
-      normalizeOptional(locale.content()),
+      RichTextSanitizer.sanitizeNullable(locale.content()),
       contractType,
       lang
     );

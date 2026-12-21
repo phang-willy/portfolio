@@ -23,7 +23,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
     >
       <div className="grid grid-cols-1 gap-12 xl:grid-cols-12 xl:gap-16">
         <div className="flex flex-col gap-6 xl:sticky xl:top-24 xl:col-span-5 xl:self-start">
-          <Reveal>
+          <Reveal persist>
             <h2
               id="services-heading"
               className="text-xs font-semibold uppercase tracking-[0.22em] text-main"
@@ -31,19 +31,19 @@ export function ServicesSection({ services }: ServicesSectionProps) {
               {t.services.badge}
             </h2>
           </Reveal>
-          <Reveal delay={0.06}>
+          <Reveal persist delay={0.06}>
             <p className="font-oswald text-4xl font-bold uppercase leading-[0.95] md:text-5xl">
               <span>{t.services.titleLine1}</span>
               <br />
               <span>{t.services.titleLine2}</span>
             </p>
           </Reveal>
-          <Reveal delay={0.12}>
+          <Reveal persist delay={0.12}>
             <p className="max-w-md text-lg leading-8 text-black/65 dark:text-white/65">
               {t.services.intro}
             </p>
           </Reveal>
-          <Reveal delay={0.16}>
+          <Reveal persist delay={0.16}>
             <Link
               href={contactHref}
               className="inline-flex w-fit items-center rounded-full bg-main px-6 py-3 text-sm font-semibold text-white transition-colors duration-200 hover:bg-main/80 focus-visible:bg-main/80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-main focus-visible:ring-offset-2 focus-visible:ring-offset-white dark:focus-visible:ring-offset-black"
