@@ -1,6 +1,7 @@
 package com.phangwilly.portfolio.dto;
 
 import com.phangwilly.portfolio.model.Project;
+import com.phangwilly.portfolio.service.RichTextSanitizer;
 
 public record ProjectPublicLocale(
   String title,
@@ -17,7 +18,7 @@ public record ProjectPublicLocale(
     return new ProjectPublicLocale(
       nullToEmpty(project.getTitle()),
       nullToEmpty(project.getDescription()),
-      nullToEmpty(project.getContent()),
+      RichTextSanitizer.sanitize(project.getContent()),
       nullToEmpty(project.getImageAlt())
     );
   }

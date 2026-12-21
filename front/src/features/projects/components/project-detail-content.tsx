@@ -7,8 +7,10 @@ import { ProjectImage } from "@/components/project-image";
 import { Reveal } from "@/features/animations/components/reveal";
 import { useI18n } from "@/features/i18n/hooks/use-i18n";
 import { buildLocalizedPathname } from "@/features/i18n/lib/pathname-locale";
+import { ProjectRichContent } from "@/features/projects/components/project-rich-content";
 import { formatDateForLocale } from "@/lib/date-format";
 import type { ProjectRecord } from "@/lib/projects";
+import { hasRichTextContent, plainTextFromHtml } from "@/lib/rich-text";
 import { safeInlineSvg } from "@/lib/stack-icon";
 
 type ProjectDetailContentProps = {
@@ -52,12 +54,17 @@ export function ProjectDetailContent({ project }: ProjectDetailContentProps) {
     [collatorLocale, project.stacks],
   );
 
+  const contentText = plainTextFromHtml(project.content);
+  const showContent =
+    hasRichTextContent(project.content) &&
+    contentText !== project.description.trim();
+
   return (
     <div className="container mx-auto flex flex-col gap-10 px-4 py-16 md:py-24">
       <Reveal>
         <Link
           href={projectsIndexHref}
-          className="inline-flex w-fit items-center gap-2 text-sm font-semibold text-main"
+          className="inline-flex w-fit gap-2 items-center rounded-full bg-main px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-200 hover:bg-main/80"
         >
           <LuArrowLeft className="size-4" aria-hidden />
           {t.project.detail.backToProjects}
@@ -93,12 +100,9 @@ export function ProjectDetailContent({ project }: ProjectDetailContentProps) {
         <p className="mt-5 max-w-3xl text-lg leading-8 text-black/70 dark:text-white/70">
           {project.description}
         </p>
-        {project.content && project.content !== project.description ? (
-          <p className="mt-4 max-w-3xl text-lg leading-8 whitespace-pre-wrap text-black/70 dark:text-white/70">
-            {project.content}
-          </p>
-        ) : null}
       </Reveal>
+
+      {showContent ? <ProjectRichContent html={project.content} /> : null}
 
       {sortedStacks.length > 0 ? (
         <Reveal

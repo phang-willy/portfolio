@@ -2,6 +2,7 @@ package com.phangwilly.portfolio.dto;
 
 import com.phangwilly.portfolio.model.Experience;
 import com.phangwilly.portfolio.model.ExperienceContractType;
+import com.phangwilly.portfolio.service.RichTextSanitizer;
 
 public record ExperiencePublicLocale(
   String role,
@@ -18,7 +19,7 @@ public record ExperiencePublicLocale(
     return new ExperiencePublicLocale(
       nullToEmpty(experience.getRole()),
       nullToEmpty(experience.getSummary()),
-      nullToEmpty(experience.getContent()),
+      RichTextSanitizer.sanitize(experience.getContent()),
       contractTypeTitle(experience.getContractType())
     );
   }

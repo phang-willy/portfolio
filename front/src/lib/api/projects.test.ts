@@ -88,18 +88,18 @@ describe("project API mapping", () => {
     });
     expect(project.createdAt).toBe("2025-04-20");
     expect(project.githubUpdatedAt).toBeNull();
-    expect(project.language.fr.content).toBe("Contenu FR");
+    expect(project.language.fr.content).toBe("<p>Contenu FR</p>");
 
     expect(projectRecordForLocale(project, "fr")).toMatchObject({
       name: "Geolock",
       description: "Suivi de véhicules",
       imageAlt: "Aperçu Geolock",
-      content: "Contenu FR",
+      content: "<p>Contenu FR</p>",
     });
     expect(projectRecordForLocale(project, "en")).toMatchObject({
       description: "Vehicle tracking",
       imageAlt: "Geolock preview",
-      content: "EN content",
+      content: "<p>EN content</p>",
     });
   });
 
