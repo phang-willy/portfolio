@@ -1,3 +1,5 @@
+import { registerLocaleData } from '@angular/common';
+import localeFr from '@angular/common/locales/fr';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
@@ -8,6 +10,8 @@ import { ExperienceService } from '@/app/features/experiences/experience.service
 import { ExperiencesListPage } from '@/app/features/experiences/experiences-list-page';
 import { ExperienceAdminListItem } from '@/app/shared/models/experience.model';
 import { provideAdminIcons } from '@/app/shared/icons/admin-icons';
+
+registerLocaleData(localeFr);
 
 type ExperiencesListPageHarness = ExperiencesListPage & {
   deleteForm: ExperiencesListPage['deleteForm'];
@@ -134,5 +138,56 @@ describe('ExperiencesListPage honeypot', () => {
     component.acceptDelete();
 
     expect(deleteExperience).toHaveBeenCalledWith('exp-id', { website: '' });
+  });
+});
+
+describe('ExperiencesListPage XSS', () => {
+  const XSS = '<img src=x onerror=alert(1)><script>alert(1)</script>';
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ExperiencesListPage],
+      providers: [
+        provideAdminIcons(),
+        provideRouter([]),
+        {
+          provide: ExperienceService,
+          useValue: {
+            getExperiences: vi.fn().mockReturnValue(
+              of({
+                data: [
+                  {
+                    ...ITEM,
+                    company: XSS,
+                    lang: {
+                      fr: { role: XSS, contractType: XSS },
+                      en: { role: XSS, contractType: XSS },
+                    },
+                  },
+                ],
+                pagination: { page: 0, size: 50, totalItems: 1, totalPages: 1 },
+              }),
+            ),
+            deleteExperience: vi.fn(),
+            deactivateExperience: vi.fn(),
+            reactivateExperience: vi.fn(),
+          },
+        },
+        {
+          provide: AdminAccessService,
+          useValue: { isAdmin: () => true },
+        },
+      ],
+    }).compileComponents();
+  });
+
+  it('renders company, role, and contract type as text', () => {
+    const fixture = TestBed.createComponent(ExperiencesListPage);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.textContent).toContain(XSS);
+    expect(root.querySelector('script')).toBeNull();
+    expect(root.querySelector('img')).toBeNull();
   });
 });

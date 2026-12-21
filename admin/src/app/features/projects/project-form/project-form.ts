@@ -512,7 +512,7 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
     return new Editor({
       extensions: [
         StarterKit.configure({
-          heading: { levels: [1, 2, 3] },
+          heading: { levels: [1, 2, 3, 4, 5, 6] },
           link: {
             openOnClick: false,
             autolink: true,
@@ -528,6 +528,9 @@ export class ProjectFormComponent implements OnInit, OnDestroy {
             '[&_h1]:text-2xl [&_h1]:font-semibold',
             '[&_h2]:text-xl [&_h2]:font-semibold',
             '[&_h3]:text-lg [&_h3]:font-semibold',
+            '[&_h4]:text-base [&_h4]:font-semibold',
+            '[&_h5]:text-sm [&_h5]:font-semibold',
+            '[&_h6]:text-sm [&_h6]:font-medium',
             '[&_ul]:list-disc [&_ul]:pl-6',
             '[&_ol]:list-decimal [&_ol]:pl-6',
             '[&_a]:underline [&_a]:break-all',

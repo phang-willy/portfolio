@@ -5,7 +5,7 @@ import { NgIcon } from '@ng-icons/core';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIcon } from '@spartan-ng/helm/icon';
 
-export type TiptapBlockType = 'paragraph' | 'h1' | 'h2' | 'h3';
+export type TiptapBlockType = 'paragraph' | 'h1' | 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
 
 @Component({
   selector: 'app-project-tiptap-toolbar',
@@ -26,6 +26,9 @@ export class ProjectTiptapToolbarComponent {
     { value: 'h1', label: 'Titre 1' },
     { value: 'h2', label: 'Titre 2' },
     { value: 'h3', label: 'Titre 3' },
+    { value: 'h4', label: 'Titre 4' },
+    { value: 'h5', label: 'Titre 5' },
+    { value: 'h6', label: 'Titre 6' },
   ];
 
   constructor() {
@@ -71,6 +74,15 @@ export class ProjectTiptapToolbarComponent {
         break;
       case 'h3':
         editor.chain().focus().setHeading({ level: 3 }).run();
+        break;
+      case 'h4':
+        editor.chain().focus().setHeading({ level: 4 }).run();
+        break;
+      case 'h5':
+        editor.chain().focus().setHeading({ level: 5 }).run();
+        break;
+      case 'h6':
+        editor.chain().focus().setHeading({ level: 6 }).run();
         break;
       default:
         editor.chain().focus().setParagraph().run();
@@ -138,6 +150,18 @@ export class ProjectTiptapToolbarComponent {
 
     if (editor.isActive('heading', { level: 3 })) {
       return 'h3';
+    }
+
+    if (editor.isActive('heading', { level: 4 })) {
+      return 'h4';
+    }
+
+    if (editor.isActive('heading', { level: 5 })) {
+      return 'h5';
+    }
+
+    if (editor.isActive('heading', { level: 6 })) {
+      return 'h6';
     }
 
     return 'paragraph';
