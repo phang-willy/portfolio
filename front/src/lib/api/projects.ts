@@ -2,7 +2,6 @@ import { z } from "zod";
 
 import { fetchAllBackendPages, PortfolioApiError } from "@/lib/api/backend";
 import { PROJECT_IMAGE_FALLBACK_PATH } from "@/lib/project-image";
-import { plainTextFromHtml } from "@/lib/rich-text";
 
 const projectLocaleSchema = z.object({
   title: z.string(),
@@ -149,13 +148,26 @@ function toLocaleContent(
     name: locale.title,
     description: locale.description,
     imageAlt: locale.imageAlt || locale.title,
-    content: plainTextFromHtml(locale.content),
+    content: locale.content.trim(),
   };
 }
 
 function optionalUrl(value: string | null | undefined): string | undefined {
   const trimmed = value?.trim();
-  return trimmed ? trimmed : undefined;
+  if (!trimmed) {
+    return undefined;
+  }
+
+  try {
+    const url = new URL(trimmed);
+    if (url.protocol === "http:" || url.protocol === "https:") {
+      return trimmed;
+    }
+  } catch {
+    return undefined;
+  }
+
+  return undefined;
 }
 
 function optionalInstant(value: string | null | undefined): string | null {

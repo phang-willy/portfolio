@@ -1,3 +1,5 @@
+import { registerLocaleData } from '@angular/common';
+import localeFr from '@angular/common/locales/fr';
 import { TestBed } from '@angular/core/testing';
 import { of } from 'rxjs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -7,6 +9,8 @@ import { StackService } from '@/app/features/stacks/stack.service';
 import { StacksPage } from '@/app/features/stacks/stacks-page';
 import { Stack } from '@/app/shared/models/stack.model';
 import { provideAdminIcons } from '@/app/shared/icons/admin-icons';
+
+registerLocaleData(localeFr);
 
 type StacksPageHarness = StacksPage & {
   stackForm: StacksPage['stackForm'];
@@ -158,5 +162,63 @@ describe('StacksPage honeypot', () => {
     component.acceptDelete();
 
     expect(deleteStack).toHaveBeenCalledWith('stack-id', { website: '' });
+  });
+});
+
+describe('StacksPage XSS', () => {
+  const getStacks = vi.fn();
+
+  beforeEach(async () => {
+    getStacks.mockReset();
+    getStacks.mockReturnValue(
+      of({
+        data: [
+          {
+            id: 'stack-id',
+            name: '<img src=x onerror=alert(1)><script>alert(1)</script>',
+            image: '<svg onload="alert(1)"><script>alert(1)</script></svg>',
+            createdAt: '2026-01-01T00:00:00.000Z',
+            updatedAt: '2026-01-01T00:00:00.000Z',
+          },
+        ],
+        pagination: {
+          page: 0,
+          size: 50,
+          totalItems: 1,
+          totalPages: 1,
+        },
+      }),
+    );
+
+    await TestBed.configureTestingModule({
+      imports: [StacksPage],
+      providers: [
+        provideAdminIcons(),
+        {
+          provide: StackService,
+          useValue: {
+            getStacks,
+            createStack: vi.fn(),
+            updateStack: vi.fn(),
+            deleteStack: vi.fn(),
+          },
+        },
+        {
+          provide: AdminAccessService,
+          useValue: { isAdmin: () => true },
+        },
+      ],
+    }).compileComponents();
+  });
+
+  it('renders the stack name as text and sanitizes the svg preview', () => {
+    const fixture = TestBed.createComponent(StacksPage);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.textContent).toContain('<script>alert(1)</script>');
+    expect(root.querySelector('script')).toBeNull();
+    expect(root.querySelector('img')).toBeNull();
+    expect(root.innerHTML).not.toContain('onload');
   });
 });

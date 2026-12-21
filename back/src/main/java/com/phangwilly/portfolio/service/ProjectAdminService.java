@@ -272,7 +272,7 @@ public class ProjectAdminService {
     return new ProjectLocaleRequest(
       project.getTitle(),
       project.getDescription(),
-      project.getContent(),
+      RichTextSanitizer.sanitize(project.getContent()),
       project.getImageAlt()
     );
   }
@@ -287,7 +287,7 @@ public class ProjectAdminService {
       locale.title().trim(),
       slug,
       normalizeOptional(locale.description()),
-      normalizeOptional(locale.content()),
+      RichTextSanitizer.sanitizeNullable(locale.content()),
       normalizeOptional(request.productionLink()),
       normalizeOptional(request.sourceCodeLink()),
       normalizeOptional(request.imageLink()),
@@ -312,7 +312,7 @@ public class ProjectAdminService {
       locale.title().trim(),
       slug,
       normalizeOptional(locale.description()),
-      normalizeOptional(locale.content()),
+      RichTextSanitizer.sanitizeNullable(locale.content()),
       nextProductionLink,
       nextSourceLink,
       normalizeOptional(request.imageLink()),
