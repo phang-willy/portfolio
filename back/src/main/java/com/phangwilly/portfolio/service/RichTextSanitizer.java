@@ -63,7 +63,7 @@ public final class RichTextSanitizer {
 
     String source = value.trim();
     if (!source.contains("<")) {
-      return escapeText(source);
+      return escapeText(decodeEntities(source));
     }
 
     try {

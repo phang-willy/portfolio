@@ -90,6 +90,17 @@ describe("sanitizeRichTextHtml", () => {
     const nested = `${"<b>".repeat(50)}x${"</b>".repeat(50)}`;
     expect(sanitizeRichTextHtml(nested)).toBe("x");
   });
+
+  it("keeps tag-free entities stable across sanitization passes", () => {
+    expect(sanitizeRichTextHtml("R&D")).toBe("R&amp;D");
+    expect(sanitizeRichTextHtml("R&amp;D")).toBe("R&amp;D");
+    expect(sanitizeRichTextHtml(sanitizeRichTextHtml("R&D"))).toBe("R&amp;D");
+  });
+
+  it("turns tag-free line breaks into html breaks", () => {
+    expect(sanitizeRichTextHtml("Para 1\n\nPara 2")).toBe("Para 1<br><br>Para 2");
+    expect(sanitizeRichTextHtml("Para 1\r\nPara 2")).toBe("Para 1<br>Para 2");
+  });
 });
 
 describe("richTextSections", () => {
@@ -134,5 +145,9 @@ describe("richTextSections", () => {
     expect(
       richTextSections("<p>Intro</p><hr><script>alert(1)</script><p>Suite</p>"),
     ).toEqual(["<p>Intro</p>", "<p>Suite</p>"]);
+  });
+
+  it("keeps plain-text paragraph breaks", () => {
+    expect(richTextSections("Intro\n\nSuite")).toEqual(["Intro<br><br>Suite"]);
   });
 });

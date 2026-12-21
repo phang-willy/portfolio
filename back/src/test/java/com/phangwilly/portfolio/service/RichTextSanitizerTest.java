@@ -59,4 +59,11 @@ class RichTextSanitizerTest {
     assertThat(ProjectPublicLocale.from(project).content()).isEqualTo("<p>Safe</p>");
     assertThat(ExperiencePublicLocale.from(experience).content()).isEqualTo("<p>Mission</p>");
   }
+
+  @Test
+  void keepsTagFreeEntitiesStableAcrossSanitizationPasses() {
+    assertThat(RichTextSanitizer.sanitize("R&D")).isEqualTo("R&amp;D");
+    assertThat(RichTextSanitizer.sanitize("R&amp;D")).isEqualTo("R&amp;D");
+    assertThat(RichTextSanitizer.sanitize(RichTextSanitizer.sanitize("R&D"))).isEqualTo("R&amp;D");
+  }
 }

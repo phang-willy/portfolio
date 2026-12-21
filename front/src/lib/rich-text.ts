@@ -103,14 +103,18 @@ export function sanitizeRichTextHtml(
 
   const source = value.trim();
   if (!source.includes("<")) {
-    return escapeText(source);
+    return serializePlainText(decodeEntities(source));
   }
 
   try {
     return serializeNodes(sanitizeNodes(parseFragment(source), 0));
   } catch {
-    return escapeText(plainTextFromHtml(source));
+    return serializePlainText(plainTextFromHtml(source));
   }
+}
+
+function serializePlainText(value: string): string {
+  return escapeText(value.replace(/\r\n?/g, "\n")).replace(/\n/g, "<br>");
 }
 
 /** Each `<hr>` from the editor starts a new project section. */
