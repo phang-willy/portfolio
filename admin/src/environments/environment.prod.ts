@@ -3,4 +3,5 @@
 export const environment = {
   apiUrl: '/api',
   appTitle: 'PHANG Willy',
+  siteUrl: 'http://localhost:3000',
 } as const;

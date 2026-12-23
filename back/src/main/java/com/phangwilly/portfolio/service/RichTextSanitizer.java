@@ -27,21 +27,12 @@ public final class RichTextSanitizer {
     "noscript", "object", "option", "script", "select", "style", "svg", "template",
     "textarea", "title"
   );
-  private static final Map<String, String> NAMED_ENTITIES = Map.of(
-    "amp", "&",
-    "apos", "'",
-    "colon", ":",
-    "gt", ">",
-    "lt", "<",
-    "nbsp", " ",
-    "quot", "\"",
-    "tab", "\t"
-  );
   private static final int MAX_NESTING_DEPTH = 40;
   private static final Pattern ENTITY = Pattern.compile(
-    "&(#x[0-9a-f]{1,6}|#\\d{1,7}|[a-z]+);?",
+    "&(#x[0-9a-f]{1,6}|#\\d{1,7}|[A-Za-z][A-Za-z0-9]*);?",
     Pattern.CASE_INSENSITIVE
   );
+  private static final Pattern ORDERED_LIST_START = Pattern.compile("-?\\d+");
   private static final Pattern UNSAFE_HREF_CHARS = Pattern.compile(
     "[\\u0000-\\u0020\\u007F-\\u009F\\u00A0\\u1680\\u180E\\u2000-\\u200F\\u2028-\\u202F\\u205F\\u2060\\u3000\\uFEFF\\\\<>\"']"
   );
@@ -219,6 +210,14 @@ public final class RichTextSanitizer {
         safe.add(HtmlNode.element("a", linkAttributes(href), children));
         continue;
       }
+      if ("ol".equals(node.name)) {
+        safe.add(HtmlNode.element(
+          node.name,
+          orderedListAttributes(node.attrs.get("start")),
+          children
+        ));
+        continue;
+      }
       safe.add(HtmlNode.element(
         node.name,
         Map.of(),
@@ -298,6 +297,21 @@ public final class RichTextSanitizer {
       return null;
     } catch (URISyntaxException exception) {
       return decoded.contains(":") ? null : decoded;
+    }
+  }
+
+  private static Map<String, String> orderedListAttributes(String start) {
+    if (start == null) {
+      return Map.of();
+    }
+    String decoded = decodeEntities(start).trim();
+    if (!ORDERED_LIST_START.matcher(decoded).matches()) {
+      return Map.of();
+    }
+    try {
+      return Map.of("start", Integer.toString(Integer.parseInt(decoded)));
+    } catch (NumberFormatException exception) {
+      return Map.of();
     }
   }
 
@@ -414,16 +428,17 @@ public final class RichTextSanitizer {
     StringBuilder decoded = new StringBuilder();
     while (matcher.find()) {
       String entity = matcher.group();
-      String body = matcher.group(1).toLowerCase(Locale.ROOT);
+      String body = matcher.group(1);
       String replacement = entity;
-      if (body.startsWith("#x")) {
+      if (body.regionMatches(true, 0, "#x", 0, 2)) {
         String code = codePoint(Integer.parseInt(body.substring(2), 16));
         replacement = code == null ? entity : code;
       } else if (body.startsWith("#")) {
         String code = codePoint(Integer.parseInt(body.substring(1), 10));
         replacement = code == null ? entity : code;
       } else if (entity.endsWith(";")) {
-        replacement = NAMED_ENTITIES.getOrDefault(body, entity);
+        String named = HtmlNamedEntities.lookup(body);
+        replacement = named == null ? entity : named;
       }
       matcher.appendReplacement(decoded, Matcher.quoteReplacement(replacement));
     }

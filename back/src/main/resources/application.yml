@@ -14,6 +14,10 @@ spring:
     throw-exception-if-no-handler-found: true
     async:
       request-timeout: -1
+  servlet:
+    multipart:
+      max-file-size: ${APP_MULTIPART_MAX_FILE_SIZE:10MB}
+      max-request-size: ${APP_MULTIPART_MAX_REQUEST_SIZE:12MB}
   web:
     resources:
       add-mappings: false
@@ -149,3 +153,6 @@ app:
   project-images:
     upload-dir: ${APP_PROJECT_IMAGE_UPLOAD_DIR:uploads/projects}
     max-bytes: ${APP_PROJECT_IMAGE_MAX_BYTES:5242880}
+  cv:
+    upload-dir: ${APP_CV_UPLOAD_DIR:uploads/cv}
+    max-bytes: ${APP_CV_MAX_BYTES:10485760}
