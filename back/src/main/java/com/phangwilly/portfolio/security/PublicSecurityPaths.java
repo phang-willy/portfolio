@@ -20,6 +20,7 @@ public final class PublicSecurityPaths {
   public static final String HEALTH_PATH = "/api/health";
   public static final String PROJECT_PATH = "/api/project";
   public static final String PROJECT_IMAGE_PATTERN = "/api/project/image/**";
+  public static final String CV_PATTERN = "/api/cv/**";
   public static final String EXPERIENCE_PATH = "/api/experience";
   public static final String CONTACT_PATH = "/api/contact";
   public static final String GITHUB_STATS_PATH = "/api/github-stats";
@@ -41,6 +42,7 @@ public final class PublicSecurityPaths {
     HEALTH_PATH,
     PROJECT_PATH,
     PROJECT_IMAGE_PATTERN,
+    CV_PATTERN,
     EXPERIENCE_PATH,
     CONTACT_PATH,
     GITHUB_STATS_PATH,

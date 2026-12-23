@@ -39,7 +39,7 @@ export function ProjectCard({
         href={href}
         className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-black/10 bg-white outline-none transition-colors duration-200 hover:border-main/50 focus-visible:ring-2 focus-visible:ring-main dark:border-white/10 dark:bg-white/5"
       >
-        <div className="relative aspect-4/3 overflow-hidden bg-surface dark:bg-black">
+        <div className="relative aspect-4/3 overflow-hidden bg-surface dark:bg-black border-b">
           <ProjectImage
             src={imageSrc}
             alt={imageAlt}

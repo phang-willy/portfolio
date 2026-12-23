@@ -90,6 +90,7 @@ services:
       dockerfile: Dockerfile
       args:
         APP_TITLE: ${APP_TITLE:-Portfolio}
+        SITE_URL: ${SITE_URL:-http://localhost:3000}
     ports:
       - "${ADMIN_BIND_ADDRESS:-127.0.0.1}:${ADMIN_PORT:-3001}:3001"
     depends_on:
@@ -148,6 +149,7 @@ services:
       SITEMAP_GENERATE_TOKEN: ${SITEMAP_GENERATE_TOKEN:-}
       APP_SERVICE_HEALTH_ADMIN_URL: http://admin:3001
       APP_PROJECT_IMAGE_UPLOAD_DIR: /app/uploads/projects
+      APP_CV_UPLOAD_DIR: /app/uploads/cv
       APP_SERVICE_HEALTH_COMPOSE_PROJECT: portfolio
       APP_SERVICE_HEALTH_RESTART_SERVICES: front=front,admin=admin,api=back,postgres=postgres
     ports:
@@ -221,6 +223,8 @@ services:
       APP_SERVICE_HEALTH_FRONT_URL: http://front-dev:3000
       SITEMAP_GENERATE_TOKEN: ${SITEMAP_GENERATE_TOKEN:-}
       APP_SERVICE_HEALTH_ADMIN_URL: http://admin-dev:3001
+      APP_PROJECT_IMAGE_UPLOAD_DIR: /workspace/uploads/projects
+      APP_CV_UPLOAD_DIR: /workspace/uploads/cv
       APP_SERVICE_HEALTH_ADMINER_URL: http://adminer:8080
       APP_SERVICE_HEALTH_ADMINER_PUBLIC_URL: http://${ADMINER_BIND_ADDRESS:-127.0.0.1}:${ADMINER_PORT:-8080}
       APP_SERVICE_HEALTH_MAIL_WEB_URL: http://maildev:1080
@@ -249,6 +253,7 @@ services:
       - ./back:/workspace
       - maven_cache:/root/.m2
       - back_target:/workspace/target
+      - project_uploads:/workspace/uploads
       - /var/run/docker.sock:/var/run/docker.sock
     networks:
       - portfolio

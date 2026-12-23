@@ -64,3 +64,52 @@ describe('ProjectsListPage XSS', () => {
     expect(root.querySelector('img')).toBeNull();
   });
 });
+
+const MANY_STACKS: ProjectAdminListItem = {
+  ...PROJECT,
+  id: 'many-stacks',
+  slug: 'many-stacks',
+  stackNames: ['Angular', 'TypeScript', 'RxJS', 'NgRx', 'Spartan', 'Tailwind', 'Vitest'],
+  lang: {
+    fr: { title: 'Projet' },
+    en: { title: 'Project' },
+  },
+};
+
+describe('ProjectsListPage stacks', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [ProjectsListPage],
+      providers: [
+        provideAdminIcons(),
+        provideRouter([]),
+        {
+          provide: ProjectService,
+          useValue: {
+            getProjects: vi.fn().mockReturnValue(
+              of({
+                data: [MANY_STACKS],
+                pagination: { page: 0, size: 50, totalItems: 1, totalPages: 1 },
+              }),
+            ),
+          },
+        },
+        {
+          provide: AdminAccessService,
+          useValue: { isAdmin: () => true },
+        },
+      ],
+    }).compileComponents();
+  });
+
+  it('shows at most 5 stack names and a remaining count label', () => {
+    const fixture = TestBed.createComponent(ProjectsListPage);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+
+    expect(root.textContent).toContain('Angular, TypeScript, RxJS, NgRx, Spartan');
+    expect(root.textContent).toContain('2 more');
+    expect(root.textContent).not.toContain('Tailwind');
+    expect(root.textContent).not.toContain('Vitest');
+  });
+});

@@ -4,6 +4,7 @@ import {
   homeLocaleRedirectPath,
   parseLocaleCookieHeader,
 } from "@/features/i18n/lib/locale-cookie";
+import { cvLocaleFromPath, cvRewritePath } from "@/lib/cv-path";
 import { requestWantsSitemapHtml } from "@/lib/sitemap-html-request";
 
 function applySecurityHeaders(res: NextResponse, request: NextRequest) {
@@ -26,6 +27,14 @@ function applySecurityHeaders(res: NextResponse, request: NextRequest) {
 
 export function proxy(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
+  const cvLocale = cvLocaleFromPath(pathname);
+  if (cvLocale) {
+    const res = NextResponse.rewrite(
+      new URL(cvRewritePath(cvLocale), request.url),
+    );
+    applySecurityHeaders(res, request);
+    return res;
+  }
 
   if (
     pathname === "/sitemap.xml" &&

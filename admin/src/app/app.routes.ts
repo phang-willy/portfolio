@@ -269,6 +269,12 @@ export const routes: Routes = [
           ),
         data: { breadcrumb: 'Email queue', title: 'Email queue', section: 'System' },
       },
+      {
+        path: 'settings',
+        loadComponent: () =>
+          import('@/app/features/settings/settings-page').then((module) => module.SettingsPage),
+        data: { breadcrumb: 'Settings', title: 'Settings', section: 'System' },
+      },
     ],
   },
   {
