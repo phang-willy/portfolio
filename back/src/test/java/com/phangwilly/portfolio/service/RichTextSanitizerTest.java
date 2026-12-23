@@ -66,4 +66,22 @@ class RichTextSanitizerTest {
     assertThat(RichTextSanitizer.sanitize("R&amp;D")).isEqualTo("R&amp;D");
     assertThat(RichTextSanitizer.sanitize(RichTextSanitizer.sanitize("R&D"))).isEqualTo("R&amp;D");
   }
+
+  @Test
+  void preservesValidatedOrderedListStart() {
+    assertThat(RichTextSanitizer.sanitize("<ol start=\"4\"><li><p>Fourth step</p></li></ol>"))
+      .isEqualTo("<ol start=\"4\"><li><p>Fourth step</p></li></ol>");
+    assertThat(RichTextSanitizer.sanitize("<ol start=\"nope\"><li>x</li></ol>"))
+      .isEqualTo("<ol><li>x</li></ol>");
+  }
+
+  @Test
+  void decodesNamedEntitiesBeforeEscapingText() {
+    assertThat(RichTextSanitizer.sanitize("<p>Cr&eacute;ation &copy; 2026</p>"))
+      .isEqualTo("<p>Cr\u00e9ation \u00a9 2026</p>");
+    assertThat(RichTextSanitizer.sanitize("<p>D&eacute;veloppement &frac12;</p>"))
+      .isEqualTo("<p>D\u00e9veloppement \u00bd</p>");
+    assertThat(RichTextSanitizer.sanitize(RichTextSanitizer.sanitize("<p>Cr&eacute;ation &copy; 2026</p>")))
+      .isEqualTo("<p>Cr\u00e9ation \u00a9 2026</p>");
+  }
 }

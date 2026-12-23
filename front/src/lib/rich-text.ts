@@ -1,3 +1,5 @@
+import { HTML_NAMED_ENTITIES } from "@/lib/html-named-entities";
+
 const ALLOWED_TAGS = new Set([
   "a",
   "b",
@@ -52,17 +54,6 @@ const DROP_WITH_CONTENT = new Set([
   "title",
 ]);
 
-const NAMED_ENTITIES: Record<string, string> = {
-  amp: "&",
-  apos: "'",
-  colon: ":",
-  gt: ">",
-  lt: "<",
-  nbsp: " ",
-  quot: '"',
-  tab: "\t",
-};
-
 type HtmlNode =
   | { type: "text"; value: string }
   | {
@@ -94,9 +85,7 @@ export function hasRichTextContent(value: string | null | undefined): boolean {
 }
 
 /** Allowlisted HTML from the admin editor, safe to inject into the page. */
-export function sanitizeRichTextHtml(
-  value: string | null | undefined,
-): string {
+export function sanitizeRichTextHtml(value: string | null | undefined): string {
   if (!value?.trim()) {
     return "";
   }
@@ -278,7 +267,7 @@ function sanitizeNodes(nodes: HtmlNode[], depth: number): HtmlNode[] {
     safe.push({
       type: "element",
       name: node.name,
-      attrs: {},
+      attrs: node.name === "ol" ? orderedListAttributes(node.attrs.start) : {},
       children: VOID_TAGS.has(node.name) ? [] : children,
     });
   }
@@ -351,7 +340,10 @@ function splitRootSections(html: string): string[] {
 }
 
 function trimSectionBreaks(html: string): string {
-  return html.replace(/^(?:<br>)+/, "").replace(/(?:<br>)+$/, "").trim();
+  return html
+    .replace(/^(?:<br>)+/, "")
+    .replace(/(?:<br>)+$/, "")
+    .trim();
 }
 
 function isEmptyParagraph(children: HtmlNode[]): boolean {
@@ -397,6 +389,26 @@ function safeHref(value: string | undefined): string | null {
   }
 }
 
+function orderedListAttributes(
+  start: string | undefined,
+): Record<string, string> {
+  if (!start) {
+    return {};
+  }
+
+  const decoded = decodeEntities(start).trim();
+  if (!/^-?\d+$/.test(decoded)) {
+    return {};
+  }
+
+  const value = Number.parseInt(decoded, 10);
+  if (!Number.isInteger(value) || value < -2147483648 || value > 2147483647) {
+    return {};
+  }
+
+  return { start: String(value) };
+}
+
 function linkAttributes(href: string): Record<string, string> {
   const attrs: Record<string, string> = { href };
   if (/^https?:/i.test(href)) {
@@ -437,7 +449,10 @@ function skipUntilClose(reader: Reader, name: string): void {
 function peekCloseName(reader: Reader): string {
   const start = reader.index + 2;
   let index = start;
-  while (index < reader.source.length && /[A-Za-z0-9_.:-]/.test(reader.source[index] ?? "")) {
+  while (
+    index < reader.source.length &&
+    /[A-Za-z0-9_.:-]/.test(reader.source[index] ?? "")
+  ) {
     index += 1;
   }
   return reader.source.slice(start, index).toLowerCase();
@@ -507,19 +522,19 @@ function readText(reader: Reader): string {
 
 function decodeEntities(value: string): string {
   return value.replace(
-    /&(#x[0-9a-f]{1,6}|#\d{1,7}|[a-z]+);?/gi,
+    /&(#x[0-9a-f]{1,6}|#\d{1,7}|[A-Za-z][A-Za-z0-9]*);?/gi,
     (entity, body: string) => {
-      const token = body.toLowerCase();
-      if (token.startsWith("#x")) {
-        return codePoint(Number.parseInt(token.slice(2), 16)) ?? entity;
-      }
-      if (token.startsWith("#")) {
+      if (body[0] === "#") {
+        const token = body.toLowerCase();
+        if (token.startsWith("#x")) {
+          return codePoint(Number.parseInt(token.slice(2), 16)) ?? entity;
+        }
         return codePoint(Number.parseInt(token.slice(1), 10)) ?? entity;
       }
       if (!entity.endsWith(";")) {
         return entity;
       }
-      return NAMED_ENTITIES[token] ?? entity;
+      return HTML_NAMED_ENTITIES[body] ?? entity;
     },
   );
 }
@@ -541,7 +556,10 @@ function escapeAttribute(value: string): string {
 }
 
 function escapeText(value: string): string {
-  return value.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;");
 }
 
 function skipWhitespace(reader: Reader): void {
