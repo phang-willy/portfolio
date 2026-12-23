@@ -7,6 +7,7 @@ import { NgIcon } from '@ng-icons/core';
 import type { BrnDialogState } from '@spartan-ng/brain/dialog';
 import { EMPTY, catchError, finalize } from 'rxjs';
 import { HlmAlertDialogImports } from '@spartan-ng/helm/alert-dialog';
+import { HlmBadgeImports } from '@spartan-ng/helm/badge';
 import { HlmButtonImports } from '@spartan-ng/helm/button';
 import { HlmIcon } from '@spartan-ng/helm/icon';
 import { HlmInputImports } from '@spartan-ng/helm/input';
@@ -28,6 +29,7 @@ type SortDirection = 'asc' | 'desc';
 const TABLE_ROWS = 10;
 const TABLE_ROWS_OPTIONS = [10, 25, 50];
 const TABLE_PAGE_LINKS = 5;
+const MAX_VISIBLE_STACKS = 5;
 const ADMIN_ACTION_DENIED = 'Only administrators can perform this action.';
 
 @Component({
@@ -38,6 +40,7 @@ const ADMIN_ACTION_DENIED = 'Only administrators can perform this action.';
     AuthHoneypotFieldComponent,
     FormsModule,
     HlmAlertDialogImports,
+    HlmBadgeImports,
     HlmButtonImports,
     HlmIcon,
     HlmInputImports,
@@ -61,8 +64,6 @@ export class ProjectsListPage {
   protected readonly projects = signal<readonly ProjectAdminListItem[]>([]);
   protected readonly isLoading = signal(true);
   protected readonly errorMessage = signal<string | null>(null);
-  protected readonly syncMessage = signal<string | null>(null);
-  protected readonly isSyncingGithub = signal(false);
   protected readonly globalFilterValue = signal('');
   protected readonly rowsPerPage = signal(TABLE_ROWS);
   protected readonly currentPage = signal(1);
@@ -382,34 +383,12 @@ export class ProjectsListPage {
     return this.sortDirection() === 'asc' ? 'lucideArrowUp' : 'lucideArrowDown';
   }
 
-  protected isAdmin(): boolean {
-    return this.adminAccess.isAdmin();
+  protected visibleStackNames(stackNames: readonly string[]): readonly string[] {
+    return stackNames.slice(0, MAX_VISIBLE_STACKS);
   }
 
-  protected syncGithubDates(): void {
-    if (!this.ensureAdminAction()) {
-      return;
-    }
-
-    this.isSyncingGithub.set(true);
-    this.syncMessage.set(null);
-    this.errorMessage.set(null);
-
-    this.projectService
-      .syncGithubDates()
-      .pipe(
-        catchError(() => {
-          this.errorMessage.set('Unable to refresh GitHub dates.');
-          return EMPTY;
-        }),
-        finalize(() => this.isSyncingGithub.set(false)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe((result) => {
-        this.syncMessage.set(
-          `Checked ${result.checked} projects. ${result.updated} have a newer GitHub update.`,
-        );
-      });
+  protected hiddenStackCount(stackNames: readonly string[]): number {
+    return Math.max(0, stackNames.length - MAX_VISIBLE_STACKS);
   }
 
   private loadProjects(): void {

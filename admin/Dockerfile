@@ -10,7 +10,9 @@ FROM deps AS build
 WORKDIR /app
 
 ARG APP_TITLE=Portfolio
+ARG SITE_URL=http://localhost:3000
 ENV APP_TITLE=$APP_TITLE
+ENV SITE_URL=$SITE_URL
 COPY . .
 RUN npm run sync:env && npm run build
 

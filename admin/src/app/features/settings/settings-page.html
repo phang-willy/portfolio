@@ -1,0 +1,205 @@
+<div class="grid content-start gap-6">
+  <section class="grid gap-2">
+    <p class="m-0 text-xs font-extrabold uppercase text-primary">System</p>
+    <h1 class="m-0 text-3xl font-bold leading-tight text-foreground">Settings</h1>
+    <p class="m-0 text-muted-foreground">
+      Generate the sitemap, refresh GitHub dates, and manage the public CV files.
+    </p>
+  </section>
+
+  <section class="flex flex-wrap items-center justify-between gap-4 rounded-lg border border-border bg-card p-5 shadow-lg">
+    <div class="grid gap-1">
+      <h2 class="m-0 text-lg font-bold text-foreground">Sitemap</h2>
+      <p class="m-0 max-w-xl text-sm text-muted-foreground">
+        Regenerate sitemap.xml from the published pages and projects.
+      </p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a
+        hlmBtn
+        variant="outline"
+        class="gap-2"
+        [href]="sitemapHref"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Show sitemap.xml"
+      >
+        <ng-icon hlm size="sm" name="lucideEye" />
+        Show
+      </a>
+      <button
+        hlmBtn
+        type="button"
+        class="gap-2"
+        [disabled]="sitemapPending()"
+        aria-label="Generate sitemap.xml"
+        (click)="generateSitemap()"
+      >
+        @if (sitemapPending()) {
+          <hlm-spinner aria-label="Generating sitemap" />
+          Generating
+        } @else {
+          Generate sitemap
+        }
+      </button>
+    </div>
+  </section>
+
+  <section class="grid gap-4 rounded-lg border border-border bg-card p-5 shadow-lg">
+    <div class="flex flex-wrap items-center justify-between gap-4">
+      <div class="grid gap-1">
+        <h2 class="m-0 text-lg font-bold text-foreground">GitHub dates</h2>
+        <p class="m-0 max-w-xl text-sm text-muted-foreground">
+          Refresh creation and update dates from the linked GitHub repositories.
+        </p>
+      </div>
+      <button
+        hlmBtn
+        type="button"
+        variant="outline"
+        class="gap-2"
+        [disabled]="githubPending()"
+        aria-label="Refresh GitHub dates"
+        (click)="refreshGithubDates()"
+      >
+        @if (githubPending()) {
+          <hlm-spinner aria-label="Refreshing GitHub dates" />
+          Refreshing
+        } @else {
+          <ng-icon hlm size="sm" name="lucideRotateCcw" />
+          Refresh GitHub dates
+        }
+      </button>
+    </div>
+    @if (githubMessage(); as message) {
+      <p class="m-0 text-sm text-muted-foreground">{{ message }}</p>
+    }
+  </section>
+
+  <section class="grid gap-4 rounded-lg border border-border bg-card p-5 shadow-lg">
+    <div class="grid gap-1">
+      <h2 class="m-0 text-lg font-bold text-foreground">CV files</h2>
+      <p class="m-0 max-w-2xl text-sm text-muted-foreground">
+        Upload, replace, or delete the French and English CVs. Stored files are served on the public
+        site as CV-PHANG-WILLY.pdf and CV-PHANG-WILLY-EN.pdf. If nothing is stored, the default files
+        from the public site are used.
+      </p>
+    </div>
+
+    @if (cvLoading()) {
+      <p class="m-0 text-sm text-muted-foreground">Loading CVs...</p>
+    } @else if (cvError(); as message) {
+      <p class="m-0 text-sm text-destructive">{{ message }}</p>
+    } @else {
+      <div class="grid gap-4 md:grid-cols-2">
+        @for (cv of cvs(); track cv.locale) {
+          <article class="grid gap-4 rounded-lg border border-border p-4">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="grid gap-1">
+                <h3 class="m-0 text-base font-bold text-foreground">{{ localeLabel(cv.locale) }}</h3>
+                <p class="m-0 text-sm text-muted-foreground">{{ cv.filename }}</p>
+              </div>
+              @if (cv.stored) {
+                <span hlmBadge>Stored</span>
+              } @else {
+                <span hlmBadge variant="secondary">Default</span>
+              }
+            </div>
+
+            @if (cv.stored) {
+              <p class="m-0 text-sm text-muted-foreground">
+                {{ formatSize(cv.size) }}
+                @if (cv.updatedAt) {
+                  · updated {{ cv.updatedAt | date: 'medium' }}
+                }
+              </p>
+            } @else {
+              <p class="m-0 text-sm text-muted-foreground">
+                Using the default file from the public site.
+              </p>
+            }
+
+            <div class="flex flex-wrap items-center gap-2">
+              <input
+                class="sr-only"
+                type="file"
+                accept="application/pdf,.pdf"
+                [id]="'cv-file-' + cv.locale"
+                [disabled]="uploadingLocale() !== null"
+                (change)="onCvSelected(cv.locale, $event)"
+              />
+              <a
+                hlmBtn
+                variant="outline"
+                class="gap-2"
+                [href]="cvHref(cv.filename)"
+                target="_blank"
+                rel="noopener noreferrer"
+                [attr.aria-label]="'Show ' + localeLabel(cv.locale)"
+              >
+                <ng-icon hlm size="sm" name="lucideEye" />
+                Show
+              </a>
+              <button
+                hlmBtn
+                type="button"
+                class="gap-2"
+                [disabled]="uploadingLocale() !== null"
+                [attr.aria-label]="(cv.stored ? 'Replace ' : 'Upload ') + localeLabel(cv.locale)"
+                (click)="openFilePicker(cv.locale)"
+              >
+                @if (uploadingLocale() === cv.locale) {
+                  <hlm-spinner [attr.aria-label]="'Uploading ' + localeLabel(cv.locale)" />
+                  Uploading
+                } @else {
+                  <ng-icon hlm size="sm" name="lucideUpload" />
+                  {{ cv.stored ? 'Replace' : 'Upload' }}
+                }
+              </button>
+              @if (cv.stored) {
+                <button
+                  hlmBtn
+                  type="button"
+                  variant="outline"
+                  class="gap-2"
+                  [disabled]="deletingLocale() !== null"
+                  [attr.aria-label]="'Delete ' + localeLabel(cv.locale)"
+                  (click)="openDeleteDialog(cv)"
+                >
+                  <ng-icon hlm size="sm" name="lucideTrash2" />
+                  Delete
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    }
+  </section>
+</div>
+
+<hlm-alert-dialog [state]="deleteDialogState()" (stateChanged)="onDeleteDialogStateChange($event)">
+  <hlm-alert-dialog-content *hlmAlertDialogPortal="let ctx" size="sm">
+    <hlm-alert-dialog-header>
+      <hlm-alert-dialog-media
+        class="bg-destructive/10 text-destructive dark:bg-destructive/20 dark:text-destructive"
+      >
+        <ng-icon hlm name="lucideTrash2" />
+      </hlm-alert-dialog-media>
+      <h2 hlmAlertDialogTitle>Delete stored CV?</h2>
+      <p hlmAlertDialogDescription>
+        @if (deleteTarget(); as cv) {
+          The public site will use the default {{ cv.filename }} file again.
+        } @else {
+          The public site will use the default CV file again.
+        }
+      </p>
+    </hlm-alert-dialog-header>
+    <hlm-alert-dialog-footer>
+      <button hlmAlertDialogCancel type="button">Cancel</button>
+      <button hlmAlertDialogAction type="button" variant="destructive" (click)="acceptDelete()">
+        Delete
+      </button>
+    </hlm-alert-dialog-footer>
+  </hlm-alert-dialog-content>
+</hlm-alert-dialog>

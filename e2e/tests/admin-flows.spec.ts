@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type APIRequestContext, type Page } from '@playwright/test';
 
 import { fillEditor } from './auth';
 import { adminCredentials, adminURL, frontURL } from './env';
@@ -158,6 +158,81 @@ test('receives a public contact, replies, and queues the email', async ({ page, 
   await expect(page.getByRole('link', { name: /Email queue/ }).first()).toBeVisible();
 });
 
+test('manages settings, sitemap, GitHub dates, and public CVs', async ({ page, request }) => {
+  const marker = `E2E-CV-${stamp}`;
+  const pdf = Buffer.from(`%PDF-1.4\n% ${marker}\n1 0 obj<<>>endobj\ntrailer<<>>\n%%EOF\n`);
+
+  await page.goto(`${adminURL}/admin/settings`);
+  await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible();
+  await expect(
+    page.getByRole('navigation', { name: 'Admin navigation' }).getByRole('link', { name: 'Settings' }),
+  ).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Generate sitemap.xml' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Show sitemap.xml' })).toHaveAttribute(
+    'href',
+    /\/sitemap\.xml$/,
+  );
+  await expect(page.getByRole('button', { name: 'Refresh GitHub dates' })).toBeVisible();
+  await expect(page.getByText('CV-PHANG-WILLY.pdf', { exact: true })).toBeVisible();
+  await expect(page.getByText('CV-PHANG-WILLY-EN.pdf', { exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Show French CV' })).toHaveAttribute(
+    'href',
+    /\/CV-PHANG-WILLY\.pdf$/,
+  );
+  await expect(page.getByRole('link', { name: 'Show English CV' })).toHaveAttribute(
+    'href',
+    /\/CV-PHANG-WILLY-EN\.pdf$/,
+  );
+
+  const sitemapPopup = page.waitForEvent('popup');
+  await page.getByRole('link', { name: 'Show sitemap.xml' }).click();
+  const sitemapPage = await sitemapPopup;
+  await expect(sitemapPage).toHaveURL(/\/sitemap\.xml$/);
+  await sitemapPage.close();
+
+  await expectPublicPdf(request, await page.getByRole('link', { name: 'Show French CV' }).getAttribute('href'));
+  await expectPublicPdf(
+    request,
+    await page.getByRole('link', { name: 'Show English CV' }).getAttribute('href'),
+  );
+
+  await page.getByRole('button', { name: 'Generate sitemap.xml' }).click();
+  await expect(page.getByText(/Sitemap generated/)).toBeVisible();
+
+  await page.getByRole('button', { name: 'Refresh GitHub dates' }).click();
+  await expect(page.getByRole('main').getByText(/Checked \d+ projects/)).toBeVisible();
+
+  const defaultCv = await request.get(`${frontURL}/CV-PHANG-WILLY.pdf`);
+  expect(defaultCv.ok()).toBe(true);
+  expect(await defaultCv.text()).not.toContain(marker);
+
+  await page.locator('#cv-file-fr').setInputFiles({
+    name: 'resume.pdf',
+    mimeType: 'application/pdf',
+    buffer: pdf,
+  });
+  await expect(page.getByText('French CV uploaded.')).toBeVisible();
+  await expect(page.getByText('Stored').first()).toBeVisible();
+
+  await expect
+    .poll(async () => {
+      const uploaded = await request.get(`${frontURL}/CV-PHANG-WILLY.pdf`);
+      return uploaded.ok() ? uploaded.text() : '';
+    })
+    .toContain(marker);
+
+  await page.getByRole('button', { name: 'Delete French CV' }).click();
+  await page.getByRole('button', { name: 'Delete', exact: true }).click();
+  await expect(page.getByText('French CV restored to the default file.')).toBeVisible();
+
+  await expect
+    .poll(async () => {
+      const restored = await request.get(`${frontURL}/CV-PHANG-WILLY.pdf`);
+      return restored.ok() ? restored.text() : marker;
+    })
+    .not.toContain(marker);
+});
+
 test('logs out and then refuses the admin again', async ({ page }) => {
   await page.goto(`${adminURL}/admin/dashboard`);
   await page.getByRole('button', { name: 'Logout', exact: true }).click();
@@ -174,9 +249,28 @@ async function deactivateAndDelete(page: Page, name: string): Promise<void> {
   await expect(page.getByRole('button', { name: `Delete ${name}` })).toHaveCount(0);
 }
 
+async function expectPublicPdf(request: APIRequestContext, href: string | null): Promise<void> {
+  expect(href).toBeTruthy();
+  const response = await request.get(href!);
+  expect(response.ok(), href ?? '').toBe(true);
+  expect(response.headers()['content-type']).toContain('application/pdf');
+}
+
 async function openPublic(page: Page, url: string): Promise<void> {
-  const response = await page.goto(url);
-  expect(response?.ok(), url).toBe(true);
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const response = await page.goto(url, { waitUntil: 'domcontentloaded' });
+      expect(response?.ok(), url).toBe(true);
+      return;
+    } catch (error) {
+      lastError = error;
+      if (!(error instanceof Error) || !error.message.includes('ERR_ABORTED')) {
+        throw error;
+      }
+    }
+  }
+  throw lastError;
 }
 
 async function unreadCount(page: Page): Promise<number> {

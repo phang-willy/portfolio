@@ -75,6 +75,11 @@ export const ADMIN_NAV_SECTIONS: readonly AdminNavSection[] = [
         route: '/admin/email-queue',
         badge: 'email-queue-failed',
       },
+      {
+        label: 'Settings',
+        icon: 'lucideSettings',
+        route: '/admin/settings',
+      },
     ],
   },
 ] as const;

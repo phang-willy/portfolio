@@ -7,36 +7,12 @@
     </div>
 
     <div class="flex flex-wrap items-center gap-2">
-      @if (isAdmin()) {
-        <button
-          hlmBtn
-          type="button"
-          variant="outline"
-          [disabled]="isSyncingGithub()"
-          (click)="syncGithubDates()"
-        >
-          @if (isSyncingGithub()) {
-            <hlm-spinner size="sm" />
-          } @else {
-            <ng-icon hlm size="sm" name="lucideRotateCcw" />
-          }
-          Refresh GitHub dates
-        </button>
-      }
       <a hlmBtn routerLink="/admin/projects/create">
         <ng-icon hlm size="sm" name="lucidePlus" />
         New project
       </a>
     </div>
   </section>
-
-  @if (syncMessage(); as message) {
-    <p
-      class="m-0 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200"
-    >
-      {{ message }}
-    </p>
-  }
 
   @if (errorMessage(); as message) {
     <p
@@ -153,7 +129,11 @@
                 </td>
                 <td hlmTd>{{ project.lang.fr.title }}</td>
                 <td hlmTd>{{ project.lang.en.title }}</td>
-                <td hlmTd>{{ project.stackNames.join(', ') || '-' }}</td>
+                <td hlmTd>
+                  <ng-container
+                    *ngTemplateOutlet="stackNames; context: { $implicit: project.stackNames }"
+                  />
+                </td>
                 <td hlmTd>{{ project.createdAt | adminDate }}</td>
                 <td hlmTd>{{ project.updatedAt | adminDate }}</td>
                 <td hlmTd class="text-right">
@@ -224,7 +204,11 @@
               <dd class="m-0 text-end">{{ project.lang.en.title }}</dd>
 
               <dt class="font-semibold text-foreground">Stacks:</dt>
-              <dd class="m-0 text-end">{{ project.stackNames.join(', ') || '-' }}</dd>
+              <dd class="m-0 text-end">
+                <ng-container
+                  *ngTemplateOutlet="stackNames; context: { $implicit: project.stackNames }"
+                />
+              </dd>
 
               <dt class="font-semibold text-foreground">Created:</dt>
               <dd class="m-0 text-end">{{ project.createdAt | adminDate }}</dd>
@@ -241,6 +225,19 @@
         }
       }
     </div>
+
+    <ng-template #stackNames let-names>
+      @if (names.length === 0) {
+        -
+      } @else {
+        <span class="inline-flex flex-wrap items-center gap-1">
+          {{ visibleStackNames(names).join(', ') }}
+          @if (hiddenStackCount(names); as remaining) {
+            <span hlmBadge variant="secondary">{{ remaining }} more</span>
+          }
+        </span>
+      }
+    </ng-template>
 
     <ng-template #sortHeader let-field let-label="label" let-compact="compact">
       <button
